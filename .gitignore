@@ -1,0 +1,7 @@
+__pycache__/
+data/
+checkpoints/
+figures/
+run.log
+results.tsv
+.claude/

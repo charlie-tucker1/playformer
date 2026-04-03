@@ -1,0 +1,316 @@
+"""PlayFormer data pipeline: nflfastR loading, feature engineering, DriveDataset."""
+
+import os
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+from torch.utils.data import Dataset
+
+from config import CONFIG, PLAY_TYPE_MAP, SEQ_MAP
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+
+# ---------------------------------------------------------------------------
+# NFL team abbreviation -> integer index (0 reserved for unknown)
+# ---------------------------------------------------------------------------
+NFL_TEAMS = [
+    "ARI", "ATL", "BAL", "BUF", "CAR", "CHI", "CIN", "CLE",
+    "DAL", "DEN", "DET", "GB", "HOU", "IND", "JAX", "KC",
+    "LA", "LAC", "LV", "MIA", "MIN", "NE", "NO", "NYG",
+    "NYJ", "PHI", "PIT", "SEA", "SF", "TB", "TEN", "WAS",
+]
+# Handle historical abbreviations
+TEAM_ALIAS = {
+    "STL": "LA", "SD": "LAC", "OAK": "LV",
+}
+TEAM_TO_IDX = {team: i for i, team in enumerate(NFL_TEAMS)}
+
+
+def _team_idx(name: str) -> int:
+    name = TEAM_ALIAS.get(name, name)
+    return TEAM_TO_IDX.get(name, 0)
+
+
+# ---------------------------------------------------------------------------
+# 1. Load nflfastR data
+# ---------------------------------------------------------------------------
+
+def load_nflfastr_seasons(seasons: list[int], cache_dir: str = "data/raw") -> pd.DataFrame:
+    """Download nflfastR play-by-play CSVs from nflverse GitHub and cache as Parquet."""
+    cache_path = Path(cache_dir)
+    cache_path.mkdir(parents=True, exist_ok=True)
+
+    frames = []
+    for season in seasons:
+        parquet_file = cache_path / f"pbp_{season}.parquet"
+        if parquet_file.exists():
+            df = pd.read_parquet(parquet_file)
+        else:
+            url = (
+                f"https://github.com/nflverse/nflverse-data/releases/download/"
+                f"pbp/play_by_play_{season}.parquet"
+            )
+            print(f"Downloading {season} play-by-play data...")
+            df = pd.read_parquet(url)
+            df.to_parquet(parquet_file, index=False)
+            print(f"  Cached to {parquet_file}")
+        frames.append(df)
+
+    return pd.concat(frames, ignore_index=True)
+
+
+# ---------------------------------------------------------------------------
+# 2. Filter plays
+# ---------------------------------------------------------------------------
+
+def filter_plays(df: pd.DataFrame) -> pd.DataFrame:
+    """Keep pass/run/punt/field_goal. Remove kneels, spikes, 2pt, preseason."""
+    # Only regular season and postseason
+    df = df[df["season_type"].isin(["REG", "POST"])].copy()
+
+    # Remove two-point conversions and extra points
+    df = df[df["two_point_attempt"] == 0]
+    df = df[df["extra_point_attempt"] == 0]
+
+    # Map play types
+    df = df[df["play_type"].isin(PLAY_TYPE_MAP.keys())].copy()
+
+    # Remove QB kneels and spikes
+    if "qb_kneel" in df.columns:
+        df = df[df["qb_kneel"] == 0]
+    if "qb_spike" in df.columns:
+        df = df[df["qb_spike"] == 0]
+
+    # Add label column
+    df["label"] = df["play_type"].map(PLAY_TYPE_MAP)
+
+    # Drop rows with missing critical fields
+    critical_cols = ["game_id", "posteam", "drive", "down", "ydstogo",
+                     "yardline_100", "play_id", "label"]
+    df = df.dropna(subset=critical_cols)
+
+    df = df.sort_values(["game_id", "drive", "play_id"]).reset_index(drop=True)
+    return df
+
+
+# ---------------------------------------------------------------------------
+# 3. Base feature engineering
+# ---------------------------------------------------------------------------
+
+def engineer_base_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Add categorical indices and normalized continuous features."""
+    df = df.copy()
+
+    # --- Categorical indices ---
+    df["down_idx"] = (df["down"].astype(int) - 1).clip(0, 3)  # 0-3
+    df["team_idx"] = df["posteam"].apply(_team_idx)
+    df["shotgun_idx"] = df["shotgun"].fillna(0).astype(int).clip(0, 1)
+    df["no_huddle_idx"] = df["no_huddle"].fillna(0).astype(int).clip(0, 1)
+
+    # --- Normalized continuous features ---
+    df["yards_to_go_norm"] = (df["ydstogo"].clip(0, 30) / 30.0).astype(np.float32)
+    df["yard_line_norm"] = (df["yardline_100"].clip(0, 100) / 100.0).astype(np.float32)
+
+    score_diff = df["posteam_score"].fillna(0) - df["defteam_score"].fillna(0)
+    df["score_diff_norm"] = (score_diff.clip(-35, 35) / 35.0).astype(np.float32)
+
+    df["half_seconds_norm"] = (df["half_seconds_remaining"].fillna(900) / 1800.0).astype(np.float32)
+    df["game_seconds_norm"] = (df["game_seconds_remaining"].fillna(1800) / 3600.0).astype(np.float32)
+
+    df["timeouts_pos_norm"] = (df["posteam_timeouts_remaining"].fillna(3) / 3.0).astype(np.float32)
+    df["timeouts_def_norm"] = (df["defteam_timeouts_remaining"].fillna(3) / 3.0).astype(np.float32)
+
+    df["wp"] = df["wp"].fillna(0.5).clip(0, 1).astype(np.float32)
+    df["ep_norm"] = (df["ep"].fillna(0).clip(-5, 7) / 7.0).astype(np.float32)
+
+    # Season progress: week / max_week
+    df["season_progress"] = (df["week"].fillna(1) / 22.0).clip(0, 1).astype(np.float32)
+
+    return df
+
+
+# ---------------------------------------------------------------------------
+# 4. Sequential features (vectorized)
+# ---------------------------------------------------------------------------
+
+def compute_sequential_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Add sequential features using groupby + shift (all causal)."""
+    df = df.sort_values(["game_id", "drive", "play_id"]).copy()
+    g = df.groupby(["game_id", "posteam", "drive"], observed=True)
+
+    # Previous play type (mapped to SEQ_MAP indices)
+    df["prev_play_type"] = (
+        g["play_type"].shift(1).map(SEQ_MAP).fillna(0).astype(int)
+    )
+
+    # Previous yards gained (normalized)
+    df["prev_yards_norm"] = (
+        (g["yards_gained"].shift(1).fillna(0) / 10.0).clip(-2, 2).astype(np.float32)
+    )
+
+    # Previous play success (EPA > 0)
+    df["prev_success"] = (
+        (g["epa"].shift(1).fillna(0) > 0).astype(np.float32)
+    )
+
+    # Play number within drive (normalized)
+    df["play_num_norm"] = (g.cumcount() / 19.0).clip(0, 1).astype(np.float32)
+
+    # Drive pass ratio (expanding mean up to but not including current play)
+    is_pass = (df["play_type"] == "pass").astype(float)
+    df["_is_pass"] = is_pass
+    shifted_expanding_sum = g["_is_pass"].apply(
+        lambda x: x.shift(1).expanding().sum()
+    )
+    shifted_expanding_count = g["_is_pass"].apply(
+        lambda x: x.shift(1).expanding().count()
+    )
+    df["drive_pass_ratio"] = (
+        (shifted_expanding_sum / shifted_expanding_count.replace(0, 1))
+        .fillna(0.5).astype(np.float32)
+    )
+
+    # Cumulative drive yards (up to but not including current play)
+    df["cum_drive_yards_norm"] = (
+        (g["yards_gained"].apply(lambda x: x.shift(1).expanding().sum()).fillna(0) / 100.0)
+        .clip(-1, 1).astype(np.float32)
+    )
+
+    df.drop(columns=["_is_pass"], inplace=True)
+    return df
+
+
+# ---------------------------------------------------------------------------
+# 5. Temporal split
+# ---------------------------------------------------------------------------
+
+def temporal_split(df: pd.DataFrame, config: dict) -> tuple:
+    """Split data by season — no game overlap between splits."""
+    train_df = df[df["season"].isin(config["train_seasons"])].copy()
+    val_df = df[df["season"] == config["val_season"]].copy()
+    test_df = df[df["season"] == config["test_season"]].copy()
+    return train_df, val_df, test_df
+
+
+# ---------------------------------------------------------------------------
+# 6. DriveDataset
+# ---------------------------------------------------------------------------
+
+# Columns that compose the feature vectors
+CAT_COLS = ["down_idx", "team_idx", "prev_play_type", "shotgun_idx", "no_huddle_idx"]
+NUM_COLS = [
+    "yards_to_go_norm", "yard_line_norm", "score_diff_norm",
+    "half_seconds_norm", "game_seconds_norm",
+    "timeouts_pos_norm", "timeouts_def_norm",
+    "wp", "ep_norm", "season_progress",
+    "prev_yards_norm", "prev_success", "play_num_norm",
+    "drive_pass_ratio", "cum_drive_yards_norm",
+]
+assert len(NUM_COLS) == 15, f"Expected 15 numerical features, got {len(NUM_COLS)}"
+
+
+class DriveDataset(Dataset):
+    """Groups plays by drive, pads/truncates to max_seq_len."""
+
+    def __init__(self, df: pd.DataFrame, max_seq_len: int, min_drive_len: int = 2):
+        self.max_seq_len = max_seq_len
+
+        # Group by drive
+        grouped = df.groupby(["game_id", "posteam", "drive"], observed=True)
+
+        self.drives = []
+        for _, drive_df in grouped:
+            if len(drive_df) < min_drive_len:
+                continue
+            drive_df = drive_df.sort_values("play_id")
+            self.drives.append(drive_df)
+
+    def __len__(self):
+        return len(self.drives)
+
+    def __getitem__(self, idx):
+        drive_df = self.drives[idx]
+        seq_len = min(len(drive_df), self.max_seq_len)
+        drive_df = drive_df.iloc[:self.max_seq_len]
+
+        # Extract features
+        cat_feats = drive_df[CAT_COLS].values.astype(np.int64)
+        num_feats = drive_df[NUM_COLS].values.astype(np.float32)
+        labels = drive_df["label"].values.astype(np.int64)
+
+        # Pad to max_seq_len
+        T = self.max_seq_len
+        cat_padded = np.zeros((T, len(CAT_COLS)), dtype=np.int64)
+        num_padded = np.zeros((T, len(NUM_COLS)), dtype=np.float32)
+        labels_padded = np.full(T, -100, dtype=np.int64)  # -100 = ignore in CE
+        padding_mask = np.ones(T, dtype=bool)  # True = padding
+
+        cat_padded[:seq_len] = cat_feats
+        num_padded[:seq_len] = num_feats
+        labels_padded[:seq_len] = labels
+        padding_mask[:seq_len] = False
+
+        return {
+            "cat_feats": torch.from_numpy(cat_padded),
+            "num_feats": torch.from_numpy(num_padded),
+            "labels": torch.from_numpy(labels_padded),
+            "padding_mask": torch.from_numpy(padding_mask),
+            "seq_len": seq_len,
+        }
+
+
+# ---------------------------------------------------------------------------
+# 7. Full pipeline entry point
+# ---------------------------------------------------------------------------
+
+def build_datasets(config: dict = CONFIG) -> tuple:
+    """Full pipeline: load -> filter -> engineer -> split -> datasets."""
+    all_seasons = config["train_seasons"] + [config["val_season"], config["test_season"]]
+    print(f"Loading {len(all_seasons)} seasons: {all_seasons[0]}-{all_seasons[-1]}")
+
+    df = load_nflfastr_seasons(all_seasons, config["data_cache_dir"])
+    print(f"  Raw plays: {len(df):,}")
+
+    df = filter_plays(df)
+    print(f"  After filtering: {len(df):,}")
+
+    df = engineer_base_features(df)
+    df = compute_sequential_features(df)
+
+    # Replace any remaining NaN in feature columns with 0
+    for col in NUM_COLS:
+        df[col] = df[col].fillna(0).astype(np.float32)
+    for col in CAT_COLS:
+        df[col] = df[col].fillna(0).astype(np.int64)
+
+    train_df, val_df, test_df = temporal_split(df, config)
+    print(f"  Train: {len(train_df):,}  Val: {len(val_df):,}  Test: {len(test_df):,}")
+
+    # Class distribution
+    for name, split in [("Train", train_df), ("Val", val_df), ("Test", test_df)]:
+        dist = split["label"].value_counts(normalize=True).sort_index()
+        dist_str = " | ".join(f"{PLAY_TYPE_MAP}={v:.1%}" for PLAY_TYPE_MAP, v in dist.items())
+        print(f"  {name} dist: {dist_str}")
+
+    max_sl = config["max_seq_len"]
+    min_dl = config["min_drive_len"]
+
+    train_ds = DriveDataset(train_df, max_sl, min_dl)
+    val_ds = DriveDataset(val_df, max_sl, min_dl)
+    test_ds = DriveDataset(test_df, max_sl, min_dl)
+    print(f"  Drives — Train: {len(train_ds):,}  Val: {len(val_ds):,}  Test: {len(test_ds):,}")
+
+    return train_ds, val_ds, test_ds, train_df, val_df, test_df
+
+
+if __name__ == "__main__":
+    train_ds, val_ds, test_ds, *_ = build_datasets()
+    sample = train_ds[0]
+    for k, v in sample.items():
+        if isinstance(v, torch.Tensor):
+            print(f"  {k}: shape={v.shape}, dtype={v.dtype}")
+        else:
+            print(f"  {k}: {v}")

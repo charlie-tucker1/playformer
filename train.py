@@ -1,0 +1,364 @@
+"""PlayFormer training loop — AMP, gradient accumulation, early stopping."""
+
+import json
+import math
+import os
+import random
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+from torch.cuda.amp import GradScaler, autocast
+from torch.utils.data import DataLoader
+from sklearn.metrics import f1_score
+
+from config import CONFIG, PLAY_TYPE_NAMES
+from dataset import build_datasets
+from model import PlayFormer, count_parameters
+
+
+# ---------------------------------------------------------------------------
+# Hardware setup
+# ---------------------------------------------------------------------------
+
+def setup_hardware(config: dict = CONFIG) -> torch.device:
+    """Configure device, TF32, cuDNN, seeding."""
+    seed = config["seed"]
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        torch.backends.cudnn.benchmark = True
+        device = torch.device("cuda")
+        print(f"Using GPU: {torch.cuda.get_device_name(0)}")
+        print(f"  VRAM: {torch.cuda.get_device_properties(0).total_mem / 1e9:.1f} GB")
+    else:
+        device = torch.device("cpu")
+        print("Using CPU")
+
+    return device
+
+
+# ---------------------------------------------------------------------------
+# Learning rate scheduler
+# ---------------------------------------------------------------------------
+
+class WarmupCosineScheduler:
+    """Linear warmup -> cosine annealing to min_lr."""
+
+    def __init__(self, optimizer, peak_lr: float, min_lr: float,
+                 warmup_steps: int, total_steps: int):
+        self.optimizer = optimizer
+        self.peak_lr = peak_lr
+        self.min_lr = min_lr
+        self.warmup_steps = warmup_steps
+        self.total_steps = total_steps
+        self.current_step = 0
+
+    def step(self):
+        self.current_step += 1
+        lr = self._compute_lr()
+        for pg in self.optimizer.param_groups:
+            pg["lr"] = lr
+
+    def _compute_lr(self) -> float:
+        if self.current_step <= self.warmup_steps:
+            # Linear warmup
+            return self.peak_lr * (self.current_step / max(1, self.warmup_steps))
+        else:
+            # Cosine annealing
+            progress = (self.current_step - self.warmup_steps) / max(
+                1, self.total_steps - self.warmup_steps
+            )
+            progress = min(progress, 1.0)
+            return self.min_lr + 0.5 * (self.peak_lr - self.min_lr) * (
+                1 + math.cos(math.pi * progress)
+            )
+
+    def get_lr(self) -> float:
+        return self.optimizer.param_groups[0]["lr"]
+
+
+# ---------------------------------------------------------------------------
+# Early stopping
+# ---------------------------------------------------------------------------
+
+class EarlyStopper:
+    """Track best validation metric and save checkpoints."""
+
+    def __init__(self, patience: int, min_delta: float = 0.0,
+                 checkpoint_path: str = "checkpoints/best_model.pt"):
+        self.patience = patience
+        self.min_delta = min_delta
+        self.checkpoint_path = Path(checkpoint_path)
+        self.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+        self.best_score = -float("inf")
+        self.counter = 0
+
+    def __call__(self, score: float, model: nn.Module) -> bool:
+        """Returns True if training should stop."""
+        if score > self.best_score + self.min_delta:
+            self.best_score = score
+            self.counter = 0
+            torch.save(model.state_dict(), self.checkpoint_path)
+            return False
+        else:
+            self.counter += 1
+            return self.counter >= self.patience
+
+
+# ---------------------------------------------------------------------------
+# Training one epoch
+# ---------------------------------------------------------------------------
+
+def train_one_epoch(
+    model: nn.Module,
+    loader: DataLoader,
+    criterion: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    scheduler: WarmupCosineScheduler,
+    scaler: GradScaler,
+    config: dict,
+    device: torch.device,
+) -> dict:
+    """Train for one epoch with AMP and gradient accumulation."""
+    model.train()
+    accum_steps = config["gradient_accumulation_steps"]
+
+    total_loss = 0.0
+    total_correct = 0
+    total_tokens = 0
+    optimizer.zero_grad()
+
+    for step, batch in enumerate(loader):
+        cat_feats = batch["cat_feats"].to(device, non_blocking=True)
+        num_feats = batch["num_feats"].to(device, non_blocking=True)
+        labels = batch["labels"].to(device, non_blocking=True)
+        padding_mask = batch["padding_mask"].to(device, non_blocking=True)
+
+        with autocast(device_type="cuda", dtype=torch.float16):
+            logits = model(cat_feats, num_feats, padding_mask)  # (B, T, C)
+            loss = criterion(logits.reshape(-1, config["n_classes"]), labels.reshape(-1))
+            loss = loss / accum_steps
+
+        scaler.scale(loss).backward()
+
+        if (step + 1) % accum_steps == 0 or (step + 1) == len(loader):
+            scaler.unscale_(optimizer)
+            nn.utils.clip_grad_norm_(model.parameters(), config["grad_clip"])
+            scaler.step(optimizer)
+            scaler.update()
+            optimizer.zero_grad()
+            scheduler.step()
+
+        # Metrics (on non-padded positions)
+        with torch.no_grad():
+            valid = labels.reshape(-1) != -100
+            preds = logits.reshape(-1, config["n_classes"]).argmax(dim=-1)
+            total_correct += (preds[valid] == labels.reshape(-1)[valid]).sum().item()
+            total_tokens += valid.sum().item()
+            total_loss += loss.item() * accum_steps
+
+    avg_loss = total_loss / len(loader)
+    accuracy = total_correct / max(1, total_tokens)
+    return {"loss": avg_loss, "accuracy": accuracy}
+
+
+# ---------------------------------------------------------------------------
+# Evaluation
+# ---------------------------------------------------------------------------
+
+@torch.no_grad()
+def evaluate(
+    model: nn.Module,
+    loader: DataLoader,
+    criterion: nn.Module,
+    device: torch.device,
+    config: dict = CONFIG,
+) -> dict:
+    """Evaluate model on a DataLoader."""
+    model.eval()
+
+    total_loss = 0.0
+    all_preds = []
+    all_labels = []
+
+    for batch in loader:
+        cat_feats = batch["cat_feats"].to(device, non_blocking=True)
+        num_feats = batch["num_feats"].to(device, non_blocking=True)
+        labels = batch["labels"].to(device, non_blocking=True)
+        padding_mask = batch["padding_mask"].to(device, non_blocking=True)
+
+        with autocast(device_type="cuda", dtype=torch.float16):
+            logits = model(cat_feats, num_feats, padding_mask)
+            loss = criterion(logits.reshape(-1, config["n_classes"]), labels.reshape(-1))
+
+        total_loss += loss.item()
+
+        valid = labels.reshape(-1) != -100
+        preds = logits.reshape(-1, config["n_classes"]).argmax(dim=-1)
+        all_preds.append(preds[valid].cpu())
+        all_labels.append(labels.reshape(-1)[valid].cpu())
+
+    all_preds = torch.cat(all_preds).numpy()
+    all_labels = torch.cat(all_labels).numpy()
+
+    accuracy = (all_preds == all_labels).mean()
+    macro_f1 = f1_score(all_labels, all_preds, average="macro", zero_division=0)
+
+    # Top-2 accuracy would need logits; skip for val loop (evaluate.py has full version)
+    # Per-class accuracy
+    per_class = {}
+    for cls_idx in range(config["n_classes"]):
+        mask = all_labels == cls_idx
+        if mask.sum() > 0:
+            cls_name = PLAY_TYPE_NAMES.get(cls_idx, str(cls_idx))
+            per_class[cls_name] = (all_preds[mask] == cls_idx).mean()
+
+    return {
+        "loss": total_loss / max(1, len(loader)),
+        "accuracy": accuracy,
+        "macro_f1": macro_f1,
+        "per_class": per_class,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Compute class weights
+# ---------------------------------------------------------------------------
+
+def compute_class_weights(config: dict = CONFIG) -> torch.Tensor:
+    """Sqrt inverse frequency class weights."""
+    freq = torch.tensor([0.548, 0.352, 0.071, 0.029])
+    weights = 1.0 / freq.sqrt()
+    weights = weights / weights.sum() * len(weights)  # normalize mean=1
+    return weights
+
+
+# ---------------------------------------------------------------------------
+# Main training function
+# ---------------------------------------------------------------------------
+
+def train(config: dict = CONFIG):
+    """Full training orchestration."""
+    device = setup_hardware(config)
+
+    # Data
+    print("\n=== Loading Data ===")
+    train_ds, val_ds, test_ds, train_df, val_df, test_df = build_datasets(config)
+
+    loader_kwargs = {
+        "batch_size": config["batch_size"],
+        "num_workers": config["num_workers"],
+        "pin_memory": config["pin_memory"],
+        "persistent_workers": config["persistent_workers"] and config["num_workers"] > 0,
+        "prefetch_factor": config["prefetch_factor"] if config["num_workers"] > 0 else None,
+    }
+    train_loader = DataLoader(train_ds, shuffle=True, drop_last=True, **loader_kwargs)
+    val_loader = DataLoader(val_ds, shuffle=False, **loader_kwargs)
+    test_loader = DataLoader(test_ds, shuffle=False, **loader_kwargs)
+
+    # Model
+    print("\n=== Building Model ===")
+    model = PlayFormer(config).to(device)
+    print(f"Parameters: {count_parameters(model):,}")
+
+    # Optimizer + scheduler
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=config["peak_lr"],
+        weight_decay=config["weight_decay"],
+    )
+
+    steps_per_epoch = len(train_loader) // config["gradient_accumulation_steps"]
+    total_steps = steps_per_epoch * config["epochs"]
+    scheduler = WarmupCosineScheduler(
+        optimizer, config["peak_lr"], config["min_lr"],
+        config["warmup_steps"], total_steps,
+    )
+
+    # Loss
+    class_weights = compute_class_weights(config).to(device)
+    criterion = nn.CrossEntropyLoss(
+        weight=class_weights,
+        ignore_index=-100,
+        label_smoothing=config["label_smoothing"],
+    )
+
+    # AMP scaler
+    scaler = GradScaler()
+
+    # Early stopping
+    early_stopper = EarlyStopper(
+        patience=config["patience"],
+        checkpoint_path="checkpoints/best_model.pt",
+    )
+
+    # Training history
+    history = {"train_loss": [], "train_acc": [], "val_loss": [], "val_acc": [],
+               "val_f1": [], "lr": []}
+
+    print(f"\n=== Training ({config['epochs']} epochs, effective batch={config['batch_size'] * config['gradient_accumulation_steps']}) ===")
+
+    for epoch in range(1, config["epochs"] + 1):
+        t0 = time.time()
+
+        train_metrics = train_one_epoch(
+            model, train_loader, criterion, optimizer, scheduler, scaler, config, device
+        )
+        val_metrics = evaluate(model, val_loader, criterion, device, config)
+
+        elapsed = time.time() - t0
+        lr = scheduler.get_lr()
+
+        # Log
+        history["train_loss"].append(train_metrics["loss"])
+        history["train_acc"].append(train_metrics["accuracy"])
+        history["val_loss"].append(val_metrics["loss"])
+        history["val_acc"].append(val_metrics["accuracy"])
+        history["val_f1"].append(val_metrics["macro_f1"])
+        history["lr"].append(lr)
+
+        print(
+            f"Epoch {epoch:3d}/{config['epochs']} | "
+            f"Train Loss: {train_metrics['loss']:.4f}  Acc: {train_metrics['accuracy']:.4f} | "
+            f"Val Loss: {val_metrics['loss']:.4f}  Acc: {val_metrics['accuracy']:.4f}  "
+            f"F1: {val_metrics['macro_f1']:.4f} | "
+            f"LR: {lr:.2e} | {elapsed:.1f}s"
+        )
+
+        # Per-class accuracy (compact)
+        cls_str = "  ".join(f"{k}:{v:.3f}" for k, v in val_metrics["per_class"].items())
+        print(f"         Per-class: {cls_str}")
+
+        # Early stopping on macro F1
+        should_stop = early_stopper(val_metrics["macro_f1"], model)
+        if should_stop:
+            print(f"\nEarly stopping at epoch {epoch} (best F1: {early_stopper.best_score:.4f})")
+            break
+
+    # Save history
+    Path("checkpoints").mkdir(exist_ok=True)
+    with open("checkpoints/history.json", "w") as f:
+        json.dump(history, f, indent=2)
+
+    # Load best model and evaluate on test set
+    print("\n=== Test Evaluation ===")
+    model.load_state_dict(torch.load("checkpoints/best_model.pt", weights_only=True))
+    test_metrics = evaluate(model, test_loader, criterion, device, config)
+    print(f"Test Accuracy: {test_metrics['accuracy']:.4f}")
+    print(f"Test Macro F1: {test_metrics['macro_f1']:.4f}")
+    for k, v in test_metrics["per_class"].items():
+        print(f"  {k}: {v:.4f}")
+
+    return model, test_metrics
+
+
+if __name__ == "__main__":
+    model, metrics = train()
