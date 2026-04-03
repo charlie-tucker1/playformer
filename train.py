@@ -271,12 +271,15 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     else:
         train_ds, val_ds, test_ds, train_df, val_df, test_df = build_datasets(config)
 
+    # On Windows, each DataLoader worker spawns a full copy of the dataset.
+    # With cached datasets (already in memory), workers just waste RAM.
+    n_workers = 0 if use_cached else config["num_workers"]
     loader_kwargs = {
         "batch_size": config["batch_size"],
-        "num_workers": config["num_workers"],
+        "num_workers": n_workers,
         "pin_memory": config["pin_memory"],
-        "persistent_workers": config["persistent_workers"] and config["num_workers"] > 0,
-        "prefetch_factor": config["prefetch_factor"] if config["num_workers"] > 0 else None,
+        "persistent_workers": config["persistent_workers"] and n_workers > 0,
+        "prefetch_factor": config["prefetch_factor"] if n_workers > 0 else None,
     }
     train_loader = DataLoader(train_ds, shuffle=True, drop_last=True, **loader_kwargs)
     val_loader = DataLoader(val_ds, shuffle=False, **loader_kwargs)
