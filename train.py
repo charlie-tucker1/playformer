@@ -4,6 +4,7 @@ import json
 import math
 import os
 import random
+import sys
 import time
 from pathlib import Path
 
@@ -17,6 +18,19 @@ from sklearn.metrics import f1_score
 from config import CONFIG, PLAY_TYPE_NAMES
 from dataset import build_datasets
 from model import PlayFormer, count_parameters
+
+
+# ---------------------------------------------------------------------------
+# Cached data loading (for autoresearch)
+# ---------------------------------------------------------------------------
+
+def load_cached_datasets():
+    """Load pre-cached DriveDataset objects from disk."""
+    from prepare import CACHE_DIR
+    return tuple(
+        torch.load(CACHE_DIR / f"{s}_ds.pt", weights_only=False)
+        for s in ["train", "val", "test"]
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -245,13 +259,17 @@ def compute_class_weights(config: dict = CONFIG) -> torch.Tensor:
 # Main training function
 # ---------------------------------------------------------------------------
 
-def train(config: dict = CONFIG):
+def train(config: dict = CONFIG, use_cached: bool = False):
     """Full training orchestration."""
     device = setup_hardware(config)
 
     # Data
     print("\n=== Loading Data ===")
-    train_ds, val_ds, test_ds, train_df, val_df, test_df = build_datasets(config)
+    if use_cached:
+        print("Loading cached datasets...")
+        train_ds, val_ds, test_ds = load_cached_datasets()
+    else:
+        train_ds, val_ds, test_ds, train_df, val_df, test_df = build_datasets(config)
 
     loader_kwargs = {
         "batch_size": config["batch_size"],
@@ -306,16 +324,27 @@ def train(config: dict = CONFIG):
 
     print(f"\n=== Training ({config['epochs']} epochs, effective batch={config['batch_size'] * config['gradient_accumulation_steps']}) ===")
 
+    from prepare import TIME_BUDGET
+    train_start_time = time.time()
+    epochs_completed = 0
+
     for epoch in range(1, config["epochs"] + 1):
         t0 = time.time()
 
         train_metrics = train_one_epoch(
             model, train_loader, criterion, optimizer, scheduler, scaler, config, device
         )
+
+        # NaN / explosion guard
+        if math.isnan(train_metrics["loss"]) or train_metrics["loss"] > 100:
+            print(f"\nTrain loss is {train_metrics['loss']:.4f} — aborting (NaN or explosion).")
+            sys.exit(1)
+
         val_metrics = evaluate(model, val_loader, criterion, device, config)
 
         elapsed = time.time() - t0
         lr = scheduler.get_lr()
+        epochs_completed = epoch
 
         # Log
         history["train_loss"].append(train_metrics["loss"])
@@ -343,6 +372,11 @@ def train(config: dict = CONFIG):
             print(f"\nEarly stopping at epoch {epoch} (best F1: {early_stopper.best_score:.4f})")
             break
 
+        # Wall-clock timeout
+        if time.time() - train_start_time >= TIME_BUDGET:
+            print(f"\nTime budget ({TIME_BUDGET}s) reached at epoch {epoch}")
+            break
+
     # Save history
     Path("checkpoints").mkdir(exist_ok=True)
     with open("checkpoints/history.json", "w") as f:
@@ -357,8 +391,25 @@ def train(config: dict = CONFIG):
     for k, v in test_metrics["per_class"].items():
         print(f"  {k}: {v:.4f}")
 
+    # Machine-parseable summary block (for autoresearch agent)
+    training_seconds = time.time() - train_start_time
+    peak_vram_mb = (
+        torch.cuda.max_memory_allocated(device) / 1e6
+        if device.type == "cuda" else 0.0
+    )
+    num_params = count_parameters(model)
+
+    print("\n--- SUMMARY ---")
+    print(f"val_macro_f1: {early_stopper.best_score:.6f}")
+    print(f"val_accuracy: {val_metrics['accuracy']:.6f}")
+    print(f"peak_vram_mb: {peak_vram_mb:.1f}")
+    print(f"training_seconds: {training_seconds:.1f}")
+    print(f"num_params: {num_params}")
+    print(f"epochs_completed: {epochs_completed}")
+
     return model, test_metrics
 
 
 if __name__ == "__main__":
-    model, metrics = train()
+    use_cached = "--cached" in sys.argv
+    model, metrics = train(use_cached=use_cached)
