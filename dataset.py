@@ -162,10 +162,10 @@ def compute_sequential_features(df: pd.DataFrame) -> pd.DataFrame:
     # Drive pass ratio (expanding mean up to but not including current play)
     is_pass = (df["play_type"] == "pass").astype(float)
     df["_is_pass"] = is_pass
-    shifted_expanding_sum = g["_is_pass"].apply(
+    shifted_expanding_sum = g["_is_pass"].transform(
         lambda x: x.shift(1).expanding().sum()
     )
-    shifted_expanding_count = g["_is_pass"].apply(
+    shifted_expanding_count = g["_is_pass"].transform(
         lambda x: x.shift(1).expanding().count()
     )
     df["drive_pass_ratio"] = (
@@ -175,7 +175,7 @@ def compute_sequential_features(df: pd.DataFrame) -> pd.DataFrame:
 
     # Cumulative drive yards (up to but not including current play)
     df["cum_drive_yards_norm"] = (
-        (g["yards_gained"].apply(lambda x: x.shift(1).expanding().sum()).fillna(0) / 100.0)
+        (g["yards_gained"].transform(lambda x: x.shift(1).expanding().sum()).fillna(0) / 100.0)
         .clip(-1, 1).astype(np.float32)
     )
 
