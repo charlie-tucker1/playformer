@@ -247,6 +247,30 @@ def evaluate(
 # Compute class weights
 # ---------------------------------------------------------------------------
 
+class FocalLoss(nn.Module):
+    """Focal loss with class weights and label smoothing support."""
+
+    def __init__(self, weight=None, gamma=2.0, ignore_index=-100, label_smoothing=0.0):
+        super().__init__()
+        self.gamma = gamma
+        self.ignore_index = ignore_index
+        self.register_buffer("weight", weight)
+        self.label_smoothing = label_smoothing
+
+    def forward(self, logits, targets):
+        # Standard CE with label smoothing (unreduced)
+        ce_loss = nn.functional.cross_entropy(
+            logits, targets, weight=self.weight,
+            ignore_index=self.ignore_index,
+            label_smoothing=self.label_smoothing,
+            reduction="none",
+        )
+        # Get probabilities of correct class
+        pt = torch.exp(-ce_loss)
+        focal_loss = ((1 - pt) ** self.gamma) * ce_loss
+        return focal_loss.mean()
+
+
 def compute_class_weights(config: dict = CONFIG) -> torch.Tensor:
     """Sqrt inverse frequency class weights."""
     freq = torch.tensor([0.548, 0.352, 0.071, 0.029])
@@ -306,8 +330,9 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
     # Loss
     class_weights = compute_class_weights(config).to(device)
-    criterion = nn.CrossEntropyLoss(
+    criterion = FocalLoss(
         weight=class_weights,
+        gamma=2.0,
         ignore_index=-100,
         label_smoothing=config["label_smoothing"],
     )
@@ -415,4 +440,5 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
-    model, metrics = train(use_cached=use_cached)
+    config = {**CONFIG, "patience": 10}
+    model, metrics = train(config=config, use_cached=use_cached)
