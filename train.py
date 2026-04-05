@@ -322,6 +322,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
         model.parameters(),
         lr=config["peak_lr"],
         weight_decay=config["weight_decay"],
+        betas=config.get("betas", (0.9, 0.999)),
     )
 
     steps_per_epoch = len(train_loader) // config["gradient_accumulation_steps"]
@@ -445,5 +446,5 @@ if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
     config = {**CONFIG, "patience": 10,
               "d_model": 384, "n_heads": 6, "d_ff": 1536, "head_hidden": 192,
-              "n_layers": 5, "peak_lr": 5e-4}
+              "n_layers": 5, "peak_lr": 5e-4, "betas": (0.9, 0.95)}
     model, metrics = train(config=config, use_cached=use_cached)
