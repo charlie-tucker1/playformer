@@ -445,5 +445,5 @@ if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
     config = {**CONFIG, "patience": 10,
               "d_model": 384, "n_heads": 6, "d_ff": 768, "head_hidden": 192,
-              "n_layers": 5}
+              "n_layers": 5, "peak_lr": 5e-4}
     model, metrics = train(config=config, use_cached=use_cached)
