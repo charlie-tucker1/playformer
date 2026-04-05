@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 
 # Ensure cached datasets exist
-if [ ! -f data/cached/train_ds.pt ]; then
+if [ ! -s data/cached/train_ds.pt ]; then
     echo "Cached datasets not found. Running prepare.py..."
     python prepare.py
 fi

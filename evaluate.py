@@ -3,7 +3,7 @@
 import numpy as np
 import torch
 import torch.nn as nn
-from torch.cuda.amp import autocast
+from torch.amp import autocast
 from torch.utils.data import DataLoader
 from sklearn.metrics import (
     accuracy_score, classification_report, confusion_matrix, f1_score

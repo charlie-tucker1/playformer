@@ -213,52 +213,54 @@ assert len(NUM_COLS) == 15, f"Expected 15 numerical features, got {len(NUM_COLS)
 
 
 class DriveDataset(Dataset):
-    """Groups plays by drive, pads/truncates to max_seq_len."""
+    """Groups plays by drive, pads/truncates to max_seq_len.
+
+    All features are pre-tensorized at construction time so the dataset
+    holds a few compact numpy arrays (~175 MB for 80K drives) instead of
+    tens of thousands of pandas DataFrames (~3-5 GB).
+    """
 
     def __init__(self, df: pd.DataFrame, max_seq_len: int, min_drive_len: int = 2):
         self.max_seq_len = max_seq_len
+        T = max_seq_len
 
-        # Group by drive
+        # Group by drive and collect valid drives
         grouped = df.groupby(["game_id", "posteam", "drive"], observed=True)
-
-        self.drives = []
+        drives = []
         for _, drive_df in grouped:
             if len(drive_df) < min_drive_len:
                 continue
-            drive_df = drive_df.sort_values("play_id")
-            self.drives.append(drive_df)
+            drives.append(drive_df.sort_values("play_id"))
+
+        N = len(drives)
+
+        # Pre-allocate arrays
+        self.cat_feats = np.zeros((N, T, len(CAT_COLS)), dtype=np.int64)
+        self.num_feats = np.zeros((N, T, len(NUM_COLS)), dtype=np.float32)
+        self.labels = np.full((N, T), -100, dtype=np.int64)
+        self.padding_masks = np.ones((N, T), dtype=bool)
+        self.seq_lens = np.zeros(N, dtype=np.int32)
+
+        # Fill from DataFrames, then discard them
+        for i, drive_df in enumerate(drives):
+            seq_len = min(len(drive_df), T)
+            drive_df = drive_df.iloc[:T]
+            self.cat_feats[i, :seq_len] = drive_df[CAT_COLS].values
+            self.num_feats[i, :seq_len] = drive_df[NUM_COLS].values
+            self.labels[i, :seq_len] = drive_df["label"].values
+            self.padding_masks[i, :seq_len] = False
+            self.seq_lens[i] = seq_len
 
     def __len__(self):
-        return len(self.drives)
+        return len(self.seq_lens)
 
     def __getitem__(self, idx):
-        drive_df = self.drives[idx]
-        seq_len = min(len(drive_df), self.max_seq_len)
-        drive_df = drive_df.iloc[:self.max_seq_len]
-
-        # Extract features
-        cat_feats = drive_df[CAT_COLS].values.astype(np.int64)
-        num_feats = drive_df[NUM_COLS].values.astype(np.float32)
-        labels = drive_df["label"].values.astype(np.int64)
-
-        # Pad to max_seq_len
-        T = self.max_seq_len
-        cat_padded = np.zeros((T, len(CAT_COLS)), dtype=np.int64)
-        num_padded = np.zeros((T, len(NUM_COLS)), dtype=np.float32)
-        labels_padded = np.full(T, -100, dtype=np.int64)  # -100 = ignore in CE
-        padding_mask = np.ones(T, dtype=bool)  # True = padding
-
-        cat_padded[:seq_len] = cat_feats
-        num_padded[:seq_len] = num_feats
-        labels_padded[:seq_len] = labels
-        padding_mask[:seq_len] = False
-
         return {
-            "cat_feats": torch.from_numpy(cat_padded),
-            "num_feats": torch.from_numpy(num_padded),
-            "labels": torch.from_numpy(labels_padded),
-            "padding_mask": torch.from_numpy(padding_mask),
-            "seq_len": seq_len,
+            "cat_feats": torch.from_numpy(self.cat_feats[idx]),
+            "num_feats": torch.from_numpy(self.num_feats[idx]),
+            "labels": torch.from_numpy(self.labels[idx]),
+            "padding_mask": torch.from_numpy(self.padding_masks[idx]),
+            "seq_len": int(self.seq_lens[idx]),
         }
 
 

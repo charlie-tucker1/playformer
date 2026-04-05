@@ -113,12 +113,15 @@ class EarlyStopper:
         self.checkpoint_path = Path(checkpoint_path)
         self.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
         self.best_score = -float("inf")
+        self.best_metrics = {}
         self.counter = 0
 
-    def __call__(self, score: float, model: nn.Module) -> bool:
+    def __call__(self, score: float, model: nn.Module,
+                 metrics: dict | None = None) -> bool:
         """Returns True if training should stop."""
         if score > self.best_score + self.min_delta:
             self.best_score = score
+            self.best_metrics = dict(metrics) if metrics else {}
             self.counter = 0
             torch.save(model.state_dict(), self.checkpoint_path)
             return False
@@ -395,7 +398,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
         print(f"         Per-class: {cls_str}")
 
         # Early stopping on macro F1
-        should_stop = early_stopper(val_metrics["macro_f1"], model)
+        should_stop = early_stopper(val_metrics["macro_f1"], model, val_metrics)
         if should_stop:
             print(f"\nEarly stopping at epoch {epoch} (best F1: {early_stopper.best_score:.4f})")
             break
@@ -429,7 +432,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
     print("\n--- SUMMARY ---")
     print(f"val_macro_f1: {early_stopper.best_score:.6f}")
-    print(f"val_accuracy: {val_metrics['accuracy']:.6f}")
+    print(f"val_accuracy: {early_stopper.best_metrics.get('accuracy', val_metrics['accuracy']):.6f}")
     print(f"peak_vram_mb: {peak_vram_mb:.1f}")
     print(f"training_seconds: {training_seconds:.1f}")
     print(f"num_params: {num_params}")
