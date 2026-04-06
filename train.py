@@ -447,5 +447,6 @@ if __name__ == "__main__":
     config = {**CONFIG, "patience": 10,
               "d_model": 384, "n_heads": 6, "d_ff": 1536, "head_hidden": 192,
               "n_layers": 5, "peak_lr": 8e-4, "betas": (0.9, 0.95),
-              "gradient_accumulation_steps": 2}
+              "gradient_accumulation_steps": 2,
+              "weight_decay": 5e-4}
     model, metrics = train(config=config, use_cached=use_cached)
