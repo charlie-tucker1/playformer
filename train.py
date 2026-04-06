@@ -336,7 +336,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     class_weights = compute_class_weights(config).to(device)
     criterion = FocalLoss(
         weight=class_weights,
-        gamma=2.0,
+        gamma=config.get("focal_gamma", 2.0),
         ignore_index=-100,
         label_smoothing=config["label_smoothing"],
     )
@@ -448,5 +448,6 @@ if __name__ == "__main__":
               "d_model": 384, "n_heads": 6, "d_ff": 1536, "head_hidden": 192,
               "n_layers": 5, "peak_lr": 8e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
-              "weight_decay": 5e-4}
+              "weight_decay": 5e-4,
+              "focal_gamma": 1.5}
     model, metrics = train(config=config, use_cached=use_cached)
