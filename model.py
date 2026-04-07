@@ -21,12 +21,13 @@ class PlayEmbedding(nn.Module):
         self.down_emb = nn.Embedding(config["down_vocab"], config["down_emb_dim"])
         self.team_emb = nn.Embedding(config["team_vocab"], config["team_emb_dim"])
         self.prev_play_emb = nn.Embedding(config["prev_play_vocab"], config["prev_play_emb_dim"])
-        self.shotgun_emb = nn.Embedding(config["shotgun_vocab"], config["shotgun_emb_dim"])
+        self.formation_emb = nn.Embedding(config["formation_vocab"], config["formation_emb_dim"])
         self.no_huddle_emb = nn.Embedding(config["no_huddle_vocab"], config["no_huddle_emb_dim"])
+        self.qtr_emb = nn.Embedding(config["qtr_vocab"], config["qtr_emb_dim"])
 
         cat_dim = (config["down_emb_dim"] + config["team_emb_dim"] +
-                   config["prev_play_emb_dim"] + config["shotgun_emb_dim"] +
-                   config["no_huddle_emb_dim"])  # 80
+                   config["prev_play_emb_dim"] + config["formation_emb_dim"] +
+                   config["no_huddle_emb_dim"] + config["qtr_emb_dim"])  # 88
 
         # Numerical MLP: BatchNorm -> Linear -> GELU
         n_num = config["n_numerical"]  # 15
@@ -46,8 +47,8 @@ class PlayEmbedding(nn.Module):
     def forward(self, cat_feats: torch.Tensor, num_feats: torch.Tensor) -> torch.Tensor:
         """
         Args:
-            cat_feats: (B, T, 5) int64 — [down, team, prev_play, shotgun, no_huddle]
-            num_feats: (B, T, 15) float32
+            cat_feats: (B, T, 6) int64 — [down, team, prev_play, formation, no_huddle, qtr]
+            num_feats: (B, T, 24) float32
         Returns:
             (B, T, d_model)
         """
@@ -58,19 +59,20 @@ class PlayEmbedding(nn.Module):
             self.down_emb(cat_feats[:, :, 0]),       # (B, T, 16)
             self.team_emb(cat_feats[:, :, 1]),        # (B, T, 32)
             self.prev_play_emb(cat_feats[:, :, 2]),   # (B, T, 16)
-            self.shotgun_emb(cat_feats[:, :, 3]),     # (B, T, 8)
+            self.formation_emb(cat_feats[:, :, 3]),   # (B, T, 8)
             self.no_huddle_emb(cat_feats[:, :, 4]),   # (B, T, 8)
+            self.qtr_emb(cat_feats[:, :, 5]),         # (B, T, 8)
         ]
-        cat_vec = torch.cat(cat_parts, dim=-1)  # (B, T, 80)
+        cat_vec = torch.cat(cat_parts, dim=-1)  # (B, T, 88)
 
         # Numerical: reshape for BatchNorm1d then back
-        num_flat = num_feats.reshape(B * T, -1)       # (B*T, 15)
-        num_flat = self.num_bn(num_flat)               # (B*T, 15)
+        num_flat = num_feats.reshape(B * T, -1)       # (B*T, 24)
+        num_flat = self.num_bn(num_flat)               # (B*T, 24)
         num_vec = self.num_proj(num_flat)              # (B*T, 64)
         num_vec = num_vec.reshape(B, T, -1)            # (B, T, 64)
 
         # Concat + project
-        combined = torch.cat([cat_vec, num_vec], dim=-1)  # (B, T, 144)
+        combined = torch.cat([cat_vec, num_vec], dim=-1)  # (B, T, 152)
         x = self.projection(combined)                      # (B, T, 256)
         x = self.layer_norm(x)
         return x
@@ -176,8 +178,8 @@ class PlayFormer(nn.Module):
     ) -> torch.Tensor:
         """
         Args:
-            cat_feats:    (B, T, 5)  int64
-            num_feats:    (B, T, 15) float32
+            cat_feats:    (B, T, 6)  int64
+            num_feats:    (B, T, 24) float32
             padding_mask: (B, T)     bool (True = padding)
         Returns:
             logits: (B, T, n_classes)
@@ -292,8 +294,8 @@ if __name__ == "__main__":
 
     # Smoke test
     B, T = 4, CONFIG["max_seq_len"]
-    cat = torch.randint(0, 2, (B, T, 5))
-    num = torch.randn(B, T, 15)
+    cat = torch.randint(0, 2, (B, T, 6))
+    num = torch.randn(B, T, 24)
     pad = torch.zeros(B, T, dtype=torch.bool)
     pad[:, -5:] = True  # last 5 positions are padding
 

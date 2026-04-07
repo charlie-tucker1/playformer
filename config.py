@@ -13,14 +13,15 @@ CONFIG = {
     "down_vocab": 4,        "down_emb_dim": 16,
     "team_vocab": 32,       "team_emb_dim": 32,
     "prev_play_vocab": 5,   "prev_play_emb_dim": 16,
-    "shotgun_vocab": 2,     "shotgun_emb_dim": 8,
+    "formation_vocab": 4,   "formation_emb_dim": 8,   # SHOTGUN/UNDER CENTER/PISTOL/unknown
     "no_huddle_vocab": 2,   "no_huddle_emb_dim": 8,
-    # Total cat dim: 16 + 32 + 16 + 8 + 8 = 80
+    "qtr_vocab": 5,         "qtr_emb_dim": 8,         # Q1-Q4 + OT
+    # Total cat dim: 16 + 32 + 16 + 8 + 8 + 8 = 88
 
     # Numerical features
-    "n_numerical": 15,
+    "n_numerical": 24,
     "numerical_hidden": 64,
-    # Projection: Linear(80 + 64 = 144, 256)
+    # Projection: Linear(88 + 64 = 152, 256)
 
     # Classification
     "n_classes": 4,             # pass=0, run=1, punt=2, field_goal=3
@@ -39,7 +40,7 @@ CONFIG = {
     "patience": 15,
 
     # === Data ===
-    "train_seasons": list(range(2009, 2023)),  # 2009-2022
+    "train_seasons": list(range(2016, 2023)),  # 2016-2022 (participation data available)
     "val_season": 2023,
     "test_season": 2024,
     "data_cache_dir": "data/raw",
