@@ -453,5 +453,5 @@ if __name__ == "__main__":
               "n_layers": 5, "peak_lr": 8e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
               "weight_decay": 5e-4,
-              "focal_gamma": 1.5}
+              "focal_gamma": 2.0}
     model, metrics = train(config=config, use_cached=use_cached)
