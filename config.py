@@ -19,7 +19,7 @@ CONFIG = {
     # Total cat dim: 16 + 32 + 16 + 8 + 8 + 8 = 88
 
     # Numerical features
-    "n_numerical": 24,
+    "n_numerical": 23,
     "numerical_hidden": 64,
     # Projection: Linear(88 + 64 = 152, 256)
 

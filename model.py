@@ -48,7 +48,7 @@ class PlayEmbedding(nn.Module):
         """
         Args:
             cat_feats: (B, T, 6) int64 — [down, team, prev_play, formation, no_huddle, qtr]
-            num_feats: (B, T, 24) float32
+            num_feats: (B, T, 23) float32
         Returns:
             (B, T, d_model)
         """
@@ -66,8 +66,8 @@ class PlayEmbedding(nn.Module):
         cat_vec = torch.cat(cat_parts, dim=-1)  # (B, T, 88)
 
         # Numerical: reshape for BatchNorm1d then back
-        num_flat = num_feats.reshape(B * T, -1)       # (B*T, 24)
-        num_flat = self.num_bn(num_flat)               # (B*T, 24)
+        num_flat = num_feats.reshape(B * T, -1)       # (B*T, 23)
+        num_flat = self.num_bn(num_flat)               # (B*T, 23)
         num_vec = self.num_proj(num_flat)              # (B*T, 64)
         num_vec = num_vec.reshape(B, T, -1)            # (B, T, 64)
 
@@ -295,7 +295,7 @@ if __name__ == "__main__":
     # Smoke test
     B, T = 4, CONFIG["max_seq_len"]
     cat = torch.randint(0, 2, (B, T, 6))
-    num = torch.randn(B, T, 24)
+    num = torch.randn(B, T, 23)
     pad = torch.zeros(B, T, dtype=torch.bool)
     pad[:, -5:] = True  # last 5 positions are padding
 

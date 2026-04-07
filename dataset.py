@@ -67,7 +67,14 @@ def load_nflfastr_seasons(seasons: list[int], cache_dir: str = "data/raw") -> pd
 # 1b. Load participation data (personnel, formation, defenders in box)
 # ---------------------------------------------------------------------------
 
-FORMATION_MAP = {"SHOTGUN": 1, "UNDER CENTER": 2, "PISTOL": 3}  # 0 = unknown
+# Formation mapping — vocabulary differs across seasons so we collapse:
+# 2016-2022: SHOTGUN, SINGLEBACK, I_FORM, EMPTY, PISTOL, JUMBO, WILDCAT
+# 2023-2024: SHOTGUN, UNDER CENTER, PISTOL
+FORMATION_MAP = {
+    "SHOTGUN": 1, "EMPTY": 1,                                      # spread
+    "UNDER CENTER": 2, "SINGLEBACK": 2, "I_FORM": 2, "JUMBO": 2, "WILDCAT": 2,  # under center
+    "PISTOL": 3,
+}  # 0 = unknown/NaN
 
 
 def load_participation_seasons(seasons: list[int], cache_dir: str = "data/raw") -> pd.DataFrame:
@@ -187,7 +194,6 @@ def engineer_base_features(df: pd.DataFrame) -> pd.DataFrame:
     df["n_rb_norm"] = (df["n_rb"].fillna(1) / 3.0).clip(0, 1).astype(np.float32)
     df["n_te_norm"] = (df["n_te"].fillna(1) / 4.0).clip(0, 1).astype(np.float32)
     df["n_wr_norm"] = (df["n_wr"].fillna(3) / 5.0).clip(0, 1).astype(np.float32)
-    df["n_fb_norm"] = df["n_fb"].fillna(0).clip(0, 1).astype(np.float32)
 
     # --- Defenders in the box (pre-snap charted count) ---
     df["defenders_in_box_norm"] = (df["defenders_in_box"].fillna(6) / 11.0).clip(0, 1).astype(np.float32)
@@ -276,11 +282,11 @@ NUM_COLS = [
     "prev_yards_norm", "prev_success", "play_num_norm",
     "drive_pass_ratio", "cum_drive_yards_norm",
     "fg_prob", "td_prob",
-    "n_rb_norm", "n_te_norm", "n_wr_norm", "n_fb_norm",
+    "n_rb_norm", "n_te_norm", "n_wr_norm",
     "defenders_in_box_norm",
     "temp_norm", "wind_norm",
 ]
-assert len(NUM_COLS) == 24, f"Expected 24 numerical features, got {len(NUM_COLS)}"
+assert len(NUM_COLS) == 23, f"Expected 23 numerical features, got {len(NUM_COLS)}"
 
 
 class DriveDataset(Dataset):
