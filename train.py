@@ -448,7 +448,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
     config = {**CONFIG, "patience": 10,
-              "n_numerical": 23,
+              "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
               "n_layers": 3, "peak_lr": 2e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
