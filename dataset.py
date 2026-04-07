@@ -129,6 +129,9 @@ def engineer_base_features(df: pd.DataFrame) -> pd.DataFrame:
     # Season progress: week / max_week
     df["season_progress"] = (df["week"].fillna(1) / 22.0).clip(0, 1).astype(np.float32)
 
+    # PRE-SNAP: fg_prob (nflfastR pre-play field goal probability, computed from game state)
+    df["fg_prob"] = df["fg_prob"].fillna(0).clip(0, 1).astype(np.float32)
+
     return df
 
 
@@ -208,8 +211,9 @@ NUM_COLS = [
     "wp", "ep_norm", "season_progress",
     "prev_yards_norm", "prev_success", "play_num_norm",
     "drive_pass_ratio", "cum_drive_yards_norm",
+    "fg_prob",
 ]
-assert len(NUM_COLS) == 15, f"Expected 15 numerical features, got {len(NUM_COLS)}"
+assert len(NUM_COLS) == 16, f"Expected 16 numerical features, got {len(NUM_COLS)}"
 
 
 class DriveDataset(Dataset):
