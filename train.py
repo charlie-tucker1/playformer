@@ -450,9 +450,9 @@ if __name__ == "__main__":
     config = {**CONFIG, "patience": 10,
               "n_numerical": 23,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
-              "n_layers": 3, "peak_lr": 5e-4, "betas": (0.9, 0.95),
+              "n_layers": 3, "peak_lr": 2e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
-              "warmup_steps": 500,
+              "warmup_steps": 200, "dropout": 0.25,
               "weight_decay": 1e-3,
               "focal_gamma": 2.0}
     model, metrics = train(config=config, use_cached=use_cached)
