@@ -205,9 +205,6 @@ def engineer_base_features(df: pd.DataFrame) -> pd.DataFrame:
     # PRE-SNAP: goal_to_go (binary — at the goal line, no punts, FG spikes)
     df["goal_to_go"] = df["goal_to_go"].fillna(0).astype(np.float32)
 
-    # DERIVED from PRE-SNAP: two-minute warning regime (half_seconds_remaining < 120)
-    df["two_min_warning"] = (df["half_seconds_remaining"].fillna(900) < 120).astype(np.float32)
-
     return df
 
 
@@ -291,9 +288,9 @@ NUM_COLS = [
     "n_rb_norm", "n_te_norm", "n_wr_norm",
     "defenders_in_box_norm",
     "temp_norm", "wind_norm",
-    "goal_to_go", "two_min_warning",
+    "goal_to_go",
 ]
-assert len(NUM_COLS) == 25, f"Expected 25 numerical features, got {len(NUM_COLS)}"
+assert len(NUM_COLS) == 24, f"Expected 24 numerical features, got {len(NUM_COLS)}"
 
 
 class DriveDataset(Dataset):
