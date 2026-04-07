@@ -449,10 +449,10 @@ if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
     config = {**CONFIG, "patience": 10,
               "n_numerical": 24,
-              "d_model": 384, "n_heads": 6, "d_ff": 1536, "head_hidden": 192,
-              "n_layers": 5, "peak_lr": 8e-4, "betas": (0.9, 0.95),
+              "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
+              "n_layers": 3, "peak_lr": 5e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
               "warmup_steps": 500,
-              "weight_decay": 5e-4,
+              "weight_decay": 1e-3,
               "focal_gamma": 2.0}
     model, metrics = train(config=config, use_cached=use_cached)
