@@ -434,6 +434,9 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     print("\n--- SUMMARY ---")
     print(f"val_macro_f1: {early_stopper.best_score:.6f}")
     print(f"val_accuracy: {early_stopper.best_metrics.get('accuracy', val_metrics['accuracy']):.6f}")
+    best_per_class = early_stopper.best_metrics.get("per_class", val_metrics.get("per_class", {}))
+    for cls_name, cls_acc in best_per_class.items():
+        print(f"val_{cls_name}_acc: {cls_acc:.6f}")
     print(f"peak_vram_mb: {peak_vram_mb:.1f}")
     print(f"training_seconds: {training_seconds:.1f}")
     print(f"num_params: {num_params}")
@@ -445,7 +448,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
     config = {**CONFIG, "patience": 10,
-              "d_model": 384, "n_heads": 8, "d_ff": 1536, "head_hidden": 192,
+              "d_model": 384, "n_heads": 6, "d_ff": 1536, "head_hidden": 192,
               "n_layers": 5, "peak_lr": 8e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
               "weight_decay": 5e-4,

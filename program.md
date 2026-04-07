@@ -55,7 +55,7 @@ Do NOT edit config.py directly.
 
 5. Initialize results log:
    ```bash
-   echo -e "commit\tval_macro_f1\tval_accuracy\tpeak_vram_mb\tstatus\tdescription" > results.tsv
+   echo -e "commit\tval_macro_f1\tval_accuracy\tval_pass_acc\tval_run_acc\tval_punt_acc\tval_field_goal_acc\tpeak_vram_mb\tstatus\tdescription" > results.tsv
    ```
    Append the baseline result as the first row.
 
@@ -85,6 +85,10 @@ Check the exit code. Non-zero means crash (NaN, OOM, etc.) — treat as discard.
 ```bash
 grep "^val_macro_f1:" run.log | awk '{print $2}'
 grep "^val_accuracy:" run.log | awk '{print $2}'
+grep "^val_pass_acc:" run.log | awk '{print $2}'
+grep "^val_run_acc:" run.log | awk '{print $2}'
+grep "^val_punt_acc:" run.log | awk '{print $2}'
+grep "^val_field_goal_acc:" run.log | awk '{print $2}'
 grep "^peak_vram_mb:" run.log | awk '{print $2}'
 ```
 
@@ -92,6 +96,7 @@ grep "^peak_vram_mb:" run.log | awk '{print $2}'
 
 **KEEP** if ALL of these are true:
 - `val_macro_f1` > previous best `val_macro_f1`
+- No per-class accuracy regression: each of `val_pass_acc`, `val_run_acc`, `val_punt_acc`, `val_field_goal_acc` must be >= the previous best value minus 0.01 (1% tolerance). This prevents gaming macro F1 by sacrificing one class for another.
 - `peak_vram_mb` < 7500 (stay within 8GB GPU memory)
 - Training completed successfully (exit code 0)
 
@@ -100,10 +105,12 @@ grep "^peak_vram_mb:" run.log | awk '{print $2}'
 git reset --hard HEAD~1
 ```
 
+**Note:** On the very first experiment (baseline), there are no previous per-class values — skip the regression check. Track the per-class accuracies of the current best alongside `val_macro_f1` so you can compare on future experiments.
+
 ### 7. Log result
 Append a row to `results.tsv`:
 ```bash
-echo -e "$(git rev-parse --short HEAD)\t<val_macro_f1>\t<val_accuracy>\t<peak_vram_mb>\t<keep|discard>\t<description>" >> results.tsv
+echo -e "$(git rev-parse --short HEAD)\t<val_macro_f1>\t<val_accuracy>\t<val_pass_acc>\t<val_run_acc>\t<val_punt_acc>\t<val_field_goal_acc>\t<peak_vram_mb>\t<keep|discard>\t<description>" >> results.tsv
 ```
 
 ### 8. Go to step 1
@@ -163,7 +170,7 @@ echo -e "$(git rev-parse --short HEAD)\t<val_macro_f1>\t<val_accuracy>\t<peak_vr
 
 `results.tsv` is tab-separated with these columns:
 ```
-commit	val_macro_f1	val_accuracy	peak_vram_mb	status	description
+commit	val_macro_f1	val_accuracy	val_pass_acc	val_run_acc	val_punt_acc	val_field_goal_acc	peak_vram_mb	status	description
 ```
 
 This file is NOT committed to git (it's in .gitignore). It's your running log of all experiments.
