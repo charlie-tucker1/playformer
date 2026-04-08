@@ -290,14 +290,12 @@ def evaluate(
 class FocalLoss(nn.Module):
     """Focal loss with class weights and label smoothing support."""
 
-    def __init__(self, weight=None, gamma=2.0, ignore_index=-100, label_smoothing=0.0,
-                 ohem_ratio=1.0):
+    def __init__(self, weight=None, gamma=2.0, ignore_index=-100, label_smoothing=0.0):
         super().__init__()
         self.gamma = gamma
         self.ignore_index = ignore_index
         self.register_buffer("weight", weight)
         self.label_smoothing = label_smoothing
-        self.ohem_ratio = ohem_ratio
 
     def forward(self, logits, targets):
         # Standard CE with label smoothing (unreduced)
@@ -310,13 +308,6 @@ class FocalLoss(nn.Module):
         # Get probabilities of correct class
         pt = torch.exp(-ce_loss)
         focal_loss = ((1 - pt) ** self.gamma) * ce_loss
-
-        if self.ohem_ratio < 1.0:
-            valid = targets != self.ignore_index
-            valid_losses = focal_loss[valid]
-            k = max(1, int(valid_losses.numel() * self.ohem_ratio))
-            topk_loss, _ = torch.topk(valid_losses, k)
-            return topk_loss.mean()
         return focal_loss.mean()
 
 
@@ -398,13 +389,11 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
     # Dual-head losses
     action_weights = compute_action_weights().to(device)
-    ohem_ratio = config.get("ohem_ratio", 1.0)
     action_criterion = FocalLoss(
         weight=action_weights,
         gamma=config.get("focal_gamma", 2.0),
         ignore_index=-100,
         label_smoothing=config["label_smoothing"],
-        ohem_ratio=ohem_ratio,
     )
     play_weights = compute_play_weights().to(device)
     play_criterion = FocalLoss(
@@ -412,7 +401,6 @@ def train(config: dict = CONFIG, use_cached: bool = False):
         gamma=config.get("focal_gamma", 2.0),
         ignore_index=-100,
         label_smoothing=config["label_smoothing"],
-        ohem_ratio=ohem_ratio,
     )
 
     # AMP scaler
@@ -526,10 +514,10 @@ if __name__ == "__main__":
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
-              "n_layers": 3, "peak_lr": 2e-4, "betas": (0.9, 0.95),
+              "n_layers": 2, "peak_lr": 2e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.25,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.0, "ohem_ratio": 0.7,
+              "focal_gamma": 0.0,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0}
     model, metrics = train(config=config, use_cached=use_cached)
