@@ -518,6 +518,6 @@ if __name__ == "__main__":
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.25,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.1,
-              "play_head_lr_mult": 8.0, "action_head_lr_mult": 0.1}
+              "focal_gamma": 0.0,
+              "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0}
     model, metrics = train(config=config, use_cached=use_cached)
