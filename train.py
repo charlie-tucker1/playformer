@@ -508,5 +508,5 @@ if __name__ == "__main__":
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.25,
               "weight_decay": 1e-3,
-              "focal_gamma": 2.0}
+              "focal_gamma": 1.5}
     model, metrics = train(config=config, use_cached=use_cached)
