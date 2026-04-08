@@ -362,9 +362,19 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     model = PlayFormer(config).to(device)
     print(f"Parameters: {count_parameters(model):,}")
 
-    # Optimizer + scheduler
+    # Optimizer + scheduler (param groups: higher LR for play head)
+    play_head_params = set(id(p) for p in model.play_head.parameters())
+    action_head_params = set(id(p) for p in model.action_head.parameters())
+    backbone_params = [p for p in model.parameters()
+                       if id(p) not in play_head_params and id(p) not in action_head_params]
+    play_head_lr_mult = config.get("play_head_lr_mult", 1.0)
+    action_head_lr_mult = config.get("action_head_lr_mult", 1.0)
     optimizer = torch.optim.AdamW(
-        model.parameters(),
+        [
+            {"params": backbone_params},
+            {"params": list(model.action_head.parameters()), "lr": config["peak_lr"] * action_head_lr_mult},
+            {"params": list(model.play_head.parameters()), "lr": config["peak_lr"] * play_head_lr_mult},
+        ],
         lr=config["peak_lr"],
         weight_decay=config["weight_decay"],
         betas=config.get("betas", (0.9, 0.999)),
@@ -508,5 +518,6 @@ if __name__ == "__main__":
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.25,
               "weight_decay": 1e-3,
-              "focal_gamma": 1.0}
+              "focal_gamma": 1.0,
+              "play_head_lr_mult": 3.0, "action_head_lr_mult": 0.5}
     model, metrics = train(config=config, use_cached=use_cached)
