@@ -131,6 +131,35 @@ class EarlyStopper:
 
 
 # ---------------------------------------------------------------------------
+# Exponential Moving Average
+# ---------------------------------------------------------------------------
+
+class EMA:
+    """Exponential moving average of model parameters."""
+
+    def __init__(self, model: nn.Module, decay: float = 0.999):
+        self.decay = decay
+        self.shadow = {k: v.clone().detach() for k, v in model.state_dict().items()}
+
+    @torch.no_grad()
+    def update(self, model: nn.Module):
+        for k, v in model.state_dict().items():
+            self.shadow[k].lerp_(v, 1.0 - self.decay)
+
+    def apply(self, model: nn.Module):
+        """Copy EMA weights into model (save originals first)."""
+        self._backup = {k: v.clone() for k, v in model.state_dict().items()}
+        model.load_state_dict(self.shadow)
+
+    def restore(self, model: nn.Module):
+        """Restore original weights."""
+        model.load_state_dict(self._backup)
+
+    def state_dict(self):
+        return self.shadow
+
+
+# ---------------------------------------------------------------------------
 # Training one epoch
 # ---------------------------------------------------------------------------
 
@@ -412,6 +441,10 @@ def train(config: dict = CONFIG, use_cached: bool = False):
         checkpoint_path="checkpoints/best_model.pt",
     )
 
+    # EMA
+    ema_decay = config.get("ema_decay", 0.0)
+    ema = EMA(model, decay=ema_decay) if ema_decay > 0 else None
+
     # Training history
     history = {"train_loss": [], "train_acc": [], "val_loss": [], "val_acc": [],
                "val_f1": [], "lr": []}
@@ -430,11 +463,18 @@ def train(config: dict = CONFIG, use_cached: bool = False):
             optimizer, scheduler, scaler, config, device, train_loader
         )
 
+        # Update EMA after each epoch
+        if ema is not None:
+            ema.update(model)
+
         # NaN / explosion guard
         if math.isnan(train_metrics["loss"]) or train_metrics["loss"] > 100:
             print(f"\nTrain loss is {train_metrics['loss']:.4f} — aborting (NaN or explosion).")
             sys.exit(1)
 
+        # Evaluate on EMA weights if available
+        if ema is not None:
+            ema.apply(model)
         val_metrics = evaluate(model, val_loader, None, device, config)
 
         elapsed = time.time() - t0
@@ -461,8 +501,10 @@ def train(config: dict = CONFIG, use_cached: bool = False):
         cls_str = "  ".join(f"{k}:{v:.3f}" for k, v in val_metrics["per_class"].items())
         print(f"         Per-class: {cls_str}")
 
-        # Early stopping on macro F1
+        # Early stopping on macro F1 (model has EMA weights during save)
         should_stop = early_stopper(val_metrics["macro_f1"], model, val_metrics)
+        if ema is not None:
+            ema.restore(model)
         if should_stop:
             print(f"\nEarly stopping at epoch {epoch} (best F1: {early_stopper.best_score:.4f})")
             break
@@ -477,7 +519,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     with open("checkpoints/history.json", "w") as f:
         json.dump(history, f, indent=2)
 
-    # Load best model and evaluate on test set
+    # Load best model (EMA weights if used) and evaluate on test set
     print("\n=== Test Evaluation ===")
     model.load_state_dict(torch.load("checkpoints/best_model.pt", weights_only=True))
     test_metrics = evaluate(model, test_loader, None, device, config)
@@ -514,10 +556,10 @@ if __name__ == "__main__":
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
-              "n_layers": 2, "peak_lr": 2e-4, "betas": (0.9, 0.95),
+              "n_layers": 3, "peak_lr": 2e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.25,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.0,
+              "focal_gamma": 0.0, "ema_decay": 0.999,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0}
     model, metrics = train(config=config, use_cached=use_cached)
