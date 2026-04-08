@@ -128,4 +128,6 @@ d36ce11	0.851127	0.743620	0.704379	0.743932	0.971501	0.982805	191.0	discard	lear
 1273923	0.860408	0.754056	0.707598	0.763390	0.985963	0.998190	190.9	discard	play_head_lr=2x+smoothing+EMA (identical)
 ca25e53	0.860457	0.755657	0.713791	0.759729	0.981285	0.998190	190.9	discard	label_smoothing=0.05+EMA (identical)
 981c6f2	0.855301	0.742974	0.690286	0.756339	0.998299	0.999095	190.9	discard	seed=43+EMA+smoothing (punt collapses, seed variance persists)
-25c3ae9	0.861146	0.755476	0.715157	0.756136	0.988941	0.998190	190.9	keep	label_smoothing=0.0+EMA (new best F1, EMA alone regularizes better)
+32c6323	0.861146	0.755476	0.715157	0.756136	0.988941	0.998190	190.9	keep	label_smoothing=0.0+EMA (new best F1, EMA alone regularizes better)
+ee34dae	0.861118	0.755037	0.719887	0.748475	0.989366	0.996380	190.9	discard	dropout=0.20+no-smoothing+EMA (identical F1)
+81343eb	0.861386	0.755709	0.715254	0.756610	0.988941	0.998190	190.9	keep	epochs=100+no-smoothing+EMA (slower cosine helps)
