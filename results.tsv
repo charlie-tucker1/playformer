@@ -127,3 +127,5 @@ d36ce11	0.851127	0.743620	0.704379	0.743932	0.971501	0.982805	191.0	discard	lear
 802c2b1	0.858863	0.752377	0.705647	0.762644	0.982135	0.993665	190.9	discard	grad_accum=4+smoothing+EMA (F1 -0.002)
 1273923	0.860408	0.754056	0.707598	0.763390	0.985963	0.998190	190.9	discard	play_head_lr=2x+smoothing+EMA (identical)
 ca25e53	0.860457	0.755657	0.713791	0.759729	0.981285	0.998190	190.9	discard	label_smoothing=0.05+EMA (identical)
+981c6f2	0.855301	0.742974	0.690286	0.756339	0.998299	0.999095	190.9	discard	seed=43+EMA+smoothing (punt collapses, seed variance persists)
+25c3ae9	0.861146	0.755476	0.715157	0.756136	0.988941	0.998190	190.9	keep	label_smoothing=0.0+EMA (new best F1, EMA alone regularizes better)
