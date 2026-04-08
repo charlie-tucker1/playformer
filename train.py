@@ -554,14 +554,14 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
-    config = {**CONFIG, "patience": 10,
+    config = {**CONFIG, "patience": 15,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
               "n_layers": 3, "peak_lr": 2e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.25,
-              "weight_decay": 2e-3,
+              "weight_decay": 1e-3,
               "focal_gamma": 0.0, "ema_decay": 0.9995, "label_smoothing": 0.03,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0}
     model, metrics = train(config=config, use_cached=use_cached)
