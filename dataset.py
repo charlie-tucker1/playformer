@@ -78,7 +78,12 @@ FORMATION_MAP = {
 
 
 def load_participation_seasons(seasons: list[int], cache_dir: str = "data/raw") -> pd.DataFrame:
-    """Download nflverse pbp_participation data and cache as Parquet."""
+    """Download nflverse pbp_participation data and cache as Parquet.
+
+    Participation data is only available from 2016+. Older seasons are skipped
+    gracefully — the merge in build_datasets produces NaN for those plays,
+    which are handled by fillna in engineer_base_features.
+    """
     cache_path = Path(cache_dir)
     cache_path.mkdir(parents=True, exist_ok=True)
 
@@ -92,12 +97,18 @@ def load_participation_seasons(seasons: list[int], cache_dir: str = "data/raw") 
                 f"https://github.com/nflverse/nflverse-data/releases/download/"
                 f"pbp_participation/pbp_participation_{season}.parquet"
             )
-            print(f"Downloading {season} participation data...")
-            df = pd.read_parquet(url)
-            df.to_parquet(parquet_file, index=False)
-            print(f"  Cached to {parquet_file}")
+            try:
+                print(f"Downloading {season} participation data...")
+                df = pd.read_parquet(url)
+                df.to_parquet(parquet_file, index=False)
+                print(f"  Cached to {parquet_file}")
+            except Exception:
+                print(f"  No participation data for {season}, skipping")
+                continue
         frames.append(df)
 
+    if not frames:
+        return pd.DataFrame()
     return pd.concat(frames, ignore_index=True)
 
 
@@ -205,6 +216,9 @@ def engineer_base_features(df: pd.DataFrame) -> pd.DataFrame:
     # PRE-SNAP: goal_to_go (binary — at the goal line, no punts, FG spikes)
     df["goal_to_go"] = df["goal_to_go"].fillna(0).astype(np.float32)
 
+    # Missing indicator: participation data (personnel/formation/DIB) only available 2016+
+    df["has_participation"] = df["offense_personnel"].notna().astype(np.float32)
+
     return df
 
 
@@ -288,9 +302,9 @@ NUM_COLS = [
     "n_rb_norm", "n_te_norm", "n_wr_norm",
     "defenders_in_box_norm",
     "temp_norm", "wind_norm",
-    "goal_to_go",
+    "goal_to_go", "has_participation",
 ]
-assert len(NUM_COLS) == 24, f"Expected 24 numerical features, got {len(NUM_COLS)}"
+assert len(NUM_COLS) == 25, f"Expected 25 numerical features, got {len(NUM_COLS)}"
 
 
 class DriveDataset(Dataset):

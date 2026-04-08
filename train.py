@@ -134,17 +134,36 @@ class EarlyStopper:
 # Training one epoch
 # ---------------------------------------------------------------------------
 
+def _make_head_labels(labels: torch.Tensor):
+    """Convert 4-class labels to dual-head labels.
+
+    Returns:
+        action_labels: {0=play, 1=punt, 2=FG}, -100 for padding
+        play_labels:   {0=pass, 1=run}, -100 for punt/FG/padding
+    """
+    action_labels = labels.clone()
+    is_play = (labels == 0) | (labels == 1)
+    action_labels[is_play] = 0       # pass/run -> play
+    action_labels[labels == 2] = 1   # punt
+    action_labels[labels == 3] = 2   # FG
+
+    play_labels = labels.clone()
+    play_labels[(labels == 2) | (labels == 3)] = -100  # ignore punt/FG
+    return action_labels, play_labels
+
+
 def train_one_epoch(
     model: nn.Module,
-    loader: DataLoader,
-    criterion: nn.Module,
+    action_criterion: nn.Module,
+    play_criterion: nn.Module,
     optimizer: torch.optim.Optimizer,
     scheduler: WarmupCosineScheduler,
     scaler: GradScaler,
     config: dict,
     device: torch.device,
+    loader: DataLoader,
 ) -> dict:
-    """Train for one epoch with AMP and gradient accumulation."""
+    """Train for one epoch with dual-head loss, AMP, and gradient accumulation."""
     model.train()
     accum_steps = config["gradient_accumulation_steps"]
 
@@ -160,9 +179,19 @@ def train_one_epoch(
         padding_mask = batch["padding_mask"].to(device, non_blocking=True)
 
         with autocast(device_type="cuda", dtype=torch.float16):
-            logits = model(cat_feats, num_feats, padding_mask)  # (B, T, C)
-            loss = criterion(logits.reshape(-1, config["n_classes"]), labels.reshape(-1))
-            loss = loss / accum_steps
+            combined, action_logits, play_logits = model(
+                cat_feats, num_feats, padding_mask, return_heads=True
+            )
+
+            # Dual-head loss: action (play/punt/FG) + play (pass/run)
+            action_labels, play_labels = _make_head_labels(labels)
+            action_loss = action_criterion(
+                action_logits.reshape(-1, 3), action_labels.reshape(-1)
+            )
+            play_loss = play_criterion(
+                play_logits.reshape(-1, 2), play_labels.reshape(-1)
+            )
+            loss = (action_loss + play_loss) / accum_steps
 
         scaler.scale(loss).backward()
 
@@ -174,10 +203,10 @@ def train_one_epoch(
             optimizer.zero_grad()
             scheduler.step()
 
-        # Metrics (on non-padded positions)
+        # Metrics (on non-padded positions, using combined 4-class output)
         with torch.no_grad():
             valid = labels.reshape(-1) != -100
-            preds = logits.reshape(-1, config["n_classes"]).argmax(dim=-1)
+            preds = combined.reshape(-1, config["n_classes"]).argmax(dim=-1)
             total_correct += (preds[valid] == labels.reshape(-1)[valid]).sum().item()
             total_tokens += valid.sum().item()
             total_loss += loss.item() * accum_steps
@@ -199,7 +228,7 @@ def evaluate(
     device: torch.device,
     config: dict = CONFIG,
 ) -> dict:
-    """Evaluate model on a DataLoader."""
+    """Evaluate model on a DataLoader. Uses combined 4-class log-probs."""
     model.eval()
 
     total_loss = 0.0
@@ -214,14 +243,22 @@ def evaluate(
 
         with autocast(device_type="cuda", dtype=torch.float16):
             logits = model(cat_feats, num_feats, padding_mask)
-            loss = criterion(logits.reshape(-1, config["n_classes"]), labels.reshape(-1))
+            # CE on log-probs gives correct cross-entropy: -log P(target)
+            flat_logits = logits.reshape(-1, config["n_classes"])
+            flat_labels = labels.reshape(-1)
+            valid_mask = flat_labels != -100
+            if valid_mask.any():
+                loss = nn.functional.cross_entropy(
+                    flat_logits[valid_mask], flat_labels[valid_mask]
+                )
+            else:
+                loss = torch.tensor(0.0)
 
         total_loss += loss.item()
 
-        valid = labels.reshape(-1) != -100
-        preds = logits.reshape(-1, config["n_classes"]).argmax(dim=-1)
-        all_preds.append(preds[valid].cpu())
-        all_labels.append(labels.reshape(-1)[valid].cpu())
+        preds = flat_logits.argmax(dim=-1)
+        all_preds.append(preds[valid_mask].cpu())
+        all_labels.append(flat_labels[valid_mask].cpu())
 
     all_preds = torch.cat(all_preds).numpy()
     all_labels = torch.cat(all_labels).numpy()
@@ -274,12 +311,17 @@ class FocalLoss(nn.Module):
         return focal_loss.mean()
 
 
-def compute_class_weights(config: dict = CONFIG) -> torch.Tensor:
-    """Sqrt inverse frequency class weights."""
-    freq = torch.tensor([0.548, 0.352, 0.071, 0.029])
+def compute_action_weights() -> torch.Tensor:
+    """Sqrt inverse frequency weights for action head: {play, punt, FG}."""
+    freq = torch.tensor([0.90, 0.071, 0.029])
     weights = 1.0 / freq.sqrt()
-    weights = weights / weights.sum() * len(weights)  # normalize mean=1
+    weights = weights / weights.sum() * len(weights)
     return weights
+
+
+def compute_play_weights() -> torch.Tensor:
+    """Uniform weights for play head: {pass, run}. Balanced by design."""
+    return torch.ones(2)
 
 
 # ---------------------------------------------------------------------------
@@ -332,10 +374,17 @@ def train(config: dict = CONFIG, use_cached: bool = False):
         config["warmup_steps"], total_steps,
     )
 
-    # Loss
-    class_weights = compute_class_weights(config).to(device)
-    criterion = FocalLoss(
-        weight=class_weights,
+    # Dual-head losses
+    action_weights = compute_action_weights().to(device)
+    action_criterion = FocalLoss(
+        weight=action_weights,
+        gamma=config.get("focal_gamma", 2.0),
+        ignore_index=-100,
+        label_smoothing=config["label_smoothing"],
+    )
+    play_weights = compute_play_weights().to(device)
+    play_criterion = FocalLoss(
+        weight=play_weights,
         gamma=config.get("focal_gamma", 2.0),
         ignore_index=-100,
         label_smoothing=config["label_smoothing"],
@@ -364,7 +413,8 @@ def train(config: dict = CONFIG, use_cached: bool = False):
         t0 = time.time()
 
         train_metrics = train_one_epoch(
-            model, train_loader, criterion, optimizer, scheduler, scaler, config, device
+            model, action_criterion, play_criterion,
+            optimizer, scheduler, scaler, config, device, train_loader
         )
 
         # NaN / explosion guard
@@ -372,7 +422,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
             print(f"\nTrain loss is {train_metrics['loss']:.4f} — aborting (NaN or explosion).")
             sys.exit(1)
 
-        val_metrics = evaluate(model, val_loader, criterion, device, config)
+        val_metrics = evaluate(model, val_loader, None, device, config)
 
         elapsed = time.time() - t0
         lr = scheduler.get_lr()
@@ -417,7 +467,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     # Load best model and evaluate on test set
     print("\n=== Test Evaluation ===")
     model.load_state_dict(torch.load("checkpoints/best_model.pt", weights_only=True))
-    test_metrics = evaluate(model, test_loader, criterion, device, config)
+    test_metrics = evaluate(model, test_loader, None, device, config)
     print(f"Test Accuracy: {test_metrics['accuracy']:.4f}")
     print(f"Test Macro F1: {test_metrics['macro_f1']:.4f}")
     for k, v in test_metrics["per_class"].items():
@@ -448,7 +498,8 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
     config = {**CONFIG, "patience": 10,
-              "n_numerical": 24,
+              "train_seasons": list(range(2006, 2023)),
+              "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
               "n_layers": 3, "peak_lr": 2e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,

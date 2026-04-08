@@ -4,6 +4,7 @@ import math
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from config import CONFIG
 
@@ -144,12 +145,20 @@ class PlayFormer(nn.Module):
         # Final layer norm
         self.final_norm = nn.LayerNorm(d_model)
 
-        # Classification head
-        self.classifier = nn.Sequential(
+        # Dual classification heads (gradient-isolated pass/run from punt/FG)
+        # Action head: {play=0, punt=1, field_goal=2}
+        self.action_head = nn.Sequential(
             nn.Linear(d_model, config["head_hidden"]),
             nn.GELU(),
             nn.Dropout(config["dropout"]),
-            nn.Linear(config["head_hidden"], config["n_classes"]),
+            nn.Linear(config["head_hidden"], 3),
+        )
+        # Play head: {pass=0, run=1} (only trained on pass/run examples)
+        self.play_head = nn.Sequential(
+            nn.Linear(d_model, config["head_hidden"]),
+            nn.GELU(),
+            nn.Dropout(config["dropout"]),
+            nn.Linear(config["head_hidden"], 2),
         )
 
         # Initialize weights
@@ -175,14 +184,17 @@ class PlayFormer(nn.Module):
         cat_feats: torch.Tensor,
         num_feats: torch.Tensor,
         padding_mask: torch.Tensor,
+        return_heads: bool = False,
     ) -> torch.Tensor:
         """
         Args:
             cat_feats:    (B, T, 6)  int64
-            num_feats:    (B, T, 24) float32
+            num_feats:    (B, T, N)  float32
             padding_mask: (B, T)     bool (True = padding)
+            return_heads: if True, also return raw head logits for training
         Returns:
-            logits: (B, T, n_classes)
+            logits: (B, T, 4) combined log-probabilities
+            (optional) action_logits: (B, T, 3), play_logits: (B, T, 2)
         """
         B, T, _ = cat_feats.shape
 
@@ -201,9 +213,24 @@ class PlayFormer(nn.Module):
         # 5. Final LayerNorm
         x = self.final_norm(x)
 
-        # 6. Classify at every position
-        logits = self.classifier(x)  # (B, T, n_classes)
-        return logits
+        # 6. Dual-head classification
+        action_logits = self.action_head(x)  # (B, T, 3) play/punt/FG
+        play_logits = self.play_head(x)      # (B, T, 2) pass/run
+
+        # Combine into 4-class log-probabilities
+        # softmax(log_probs) recovers true probabilities (evaluate.py compatible)
+        action_lp = F.log_softmax(action_logits, dim=-1)
+        play_lp = F.log_softmax(play_logits, dim=-1)
+
+        combined = torch.empty(B, T, 4, device=x.device, dtype=x.dtype)
+        combined[:, :, 0] = action_lp[:, :, 0] + play_lp[:, :, 0]  # P(play)*P(pass|play)
+        combined[:, :, 1] = action_lp[:, :, 0] + play_lp[:, :, 1]  # P(play)*P(run|play)
+        combined[:, :, 2] = action_lp[:, :, 1]                      # P(punt)
+        combined[:, :, 3] = action_lp[:, :, 2]                      # P(FG)
+
+        if return_heads:
+            return combined, action_logits, play_logits
+        return combined
 
     def get_embeddings(
         self,
@@ -295,12 +322,17 @@ if __name__ == "__main__":
     # Smoke test
     B, T = 4, CONFIG["max_seq_len"]
     cat = torch.randint(0, 2, (B, T, 6))
-    num = torch.randn(B, T, 23)
+    num = torch.randn(B, T, CONFIG["n_numerical"])
     pad = torch.zeros(B, T, dtype=torch.bool)
     pad[:, -5:] = True  # last 5 positions are padding
 
     logits = model(cat, num, pad)
-    print(f"Output shape: {logits.shape}")  # (4, 20, 4)
+    print(f"Combined output shape: {logits.shape}")  # (4, 20, 4)
+
+    # Test dual-head output
+    combined, action, play = model(cat, num, pad, return_heads=True)
+    print(f"Action head shape: {action.shape}")  # (4, 20, 3)
+    print(f"Play head shape: {play.shape}")       # (4, 20, 2)
 
     # Test attention extraction
     enable_attention_output(model)
