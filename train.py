@@ -519,5 +519,5 @@ if __name__ == "__main__":
               "warmup_steps": 200, "dropout": 0.25,
               "weight_decay": 1e-3,
               "focal_gamma": 1.0,
-              "play_head_lr_mult": 5.0, "action_head_lr_mult": 0.3}
+              "play_head_lr_mult": 8.0, "action_head_lr_mult": 0.1}
     model, metrics = train(config=config, use_cached=use_cached)
