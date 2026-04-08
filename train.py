@@ -144,7 +144,10 @@ class EMA:
     @torch.no_grad()
     def update(self, model: nn.Module):
         for k, v in model.state_dict().items():
-            self.shadow[k].lerp_(v, 1.0 - self.decay)
+            if v.is_floating_point():
+                self.shadow[k].lerp_(v, 1.0 - self.decay)
+            else:
+                self.shadow[k].copy_(v)
 
     def apply(self, model: nn.Module):
         """Copy EMA weights into model (save originals first)."""
@@ -191,6 +194,7 @@ def train_one_epoch(
     config: dict,
     device: torch.device,
     loader: DataLoader,
+    ema: "EMA | None" = None,
 ) -> dict:
     """Train for one epoch with dual-head loss, AMP, and gradient accumulation."""
     model.train()
@@ -231,6 +235,8 @@ def train_one_epoch(
             scaler.update()
             optimizer.zero_grad()
             scheduler.step()
+            if ema is not None:
+                ema.update(model)
 
         # Metrics (on non-padded positions, using combined 4-class output)
         with torch.no_grad():
@@ -460,12 +466,8 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
         train_metrics = train_one_epoch(
             model, action_criterion, play_criterion,
-            optimizer, scheduler, scaler, config, device, train_loader
+            optimizer, scheduler, scaler, config, device, train_loader, ema=ema
         )
-
-        # Update EMA after each epoch
-        if ema is not None:
-            ema.update(model)
 
         # NaN / explosion guard
         if math.isnan(train_metrics["loss"]) or train_metrics["loss"] > 100:
@@ -560,6 +562,6 @@ if __name__ == "__main__":
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.25,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.0, "ema_decay": 0.999,
+              "focal_gamma": 0.0, "ema_decay": 0.9995,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0}
     model, metrics = train(config=config, use_cached=use_cached)
