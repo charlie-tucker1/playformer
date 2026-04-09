@@ -575,7 +575,7 @@ if __name__ == "__main__":
     config = {**CONFIG, "patience": 10,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
-              "d_model": 320, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
+              "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 192,
               "n_layers": 4, "peak_lr": 2e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.30,
