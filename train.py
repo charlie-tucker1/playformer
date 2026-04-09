@@ -374,10 +374,10 @@ def compute_action_weights() -> torch.Tensor:
 
 def compute_play_weights() -> torch.Tensor:
     """Run-biased weights for play head: {pass, run}.
-    Stronger inverse-frequency (power=1.05) to up-weight run vs pass.
+    Stronger inverse-frequency (power=1.1) to up-weight run vs pass.
     """
     freq = torch.tensor([0.582, 0.418])  # pass/run ratio among non-special-teams plays
-    weights = (1.0 / freq) ** 1.05
+    weights = (1.0 / freq) ** 1.1
     weights = weights / weights.sum() * len(weights)
     return weights
 
@@ -582,7 +582,7 @@ if __name__ == "__main__":
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.30,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.0, "ema_decay": 0.9995, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.3,
+              "focal_gamma": 0.0, "ema_decay": 0.9995, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.35,
               "drop_path_rate": 0.0,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0}
     model, metrics = train(config=config, use_cached=use_cached)
