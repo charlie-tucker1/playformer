@@ -572,7 +572,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
-    config = {**CONFIG, "patience": 10, "seed": 43,
+    config = {**CONFIG, "patience": 10,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
