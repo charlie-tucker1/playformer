@@ -373,9 +373,11 @@ def compute_action_weights() -> torch.Tensor:
 
 
 def compute_play_weights() -> torch.Tensor:
-    """Inverse frequency weights for play head: {pass, run}."""
+    """Run-biased weights for play head: {pass, run}.
+    Stronger inverse-frequency (power=1.5) to up-weight run vs pass.
+    """
     freq = torch.tensor([0.582, 0.418])  # pass/run ratio among non-special-teams plays
-    weights = 1.0 / freq
+    weights = (1.0 / freq) ** 1.5
     weights = weights / weights.sum() * len(weights)
     return weights
 
