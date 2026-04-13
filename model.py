@@ -135,7 +135,7 @@ class PlayFormer(nn.Module):
             dropout=config["dropout"],
             activation="gelu",
             batch_first=True,
-            norm_first=True,  # Pre-norm
+            norm_first=False,  # Post-norm
         )
         self.transformer = nn.TransformerEncoder(
             encoder_layer,
