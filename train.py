@@ -635,5 +635,5 @@ if __name__ == "__main__":
               "focal_gamma": 0.0, "ema_decay": 0.0, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.0,
               "drop_path_rate": 0.0,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0,
-              "swa_top_k": 8, "swa_threshold": 0.83}
+              "swa_top_k": 3, "swa_threshold": 0.84}
     model, metrics = train(config=config, use_cached=use_cached)

@@ -151,3 +151,4 @@ ab102f8	0.854237	0.752557	0.740076	0.715932	0.976180	0.997285	196.7	discard	drop
 132d79b	0.850735	0.752712	0.738759	0.725831	0.933645	0.985520	275.0	discard	EMA-only decay=0.999 (works! not collapsed; -0.005 vs no-EMA)
 0ab6e86	0.735128	0.719131	0.740564	0.725559	0.440664	0.828054	440.4	discard	EMA 0.999 + R-Drop 0.3 (punt collapsed; combination broken in current env)
 7b69171	0.856245	0.757104	0.756169	0.704475	0.983411	0.995475	223.2	keep	SWA top-5 thresh=0.84 (+0.0007 vs no-SWA; first improvement)
+c6a6200	0.855639	0.756510	0.753389	0.707729	0.977456	0.995475	281.5	discard	SWA top-8 thresh=0.83 (worse than top-5; weak checkpoints drag avg)
