@@ -481,6 +481,10 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     ema_decay = config.get("ema_decay", 0.0)
     ema = EMA(model, decay=ema_decay) if ema_decay > 0 else None
 
+    # SWA: collect (epoch, val_f1, state_dict_clone) when val_f1 exceeds threshold
+    swa_threshold = config.get("swa_threshold", 0.83)
+    swa_checkpoints: list = []
+
     # Training history
     history = {"train_loss": [], "train_acc": [], "val_loss": [], "val_acc": [],
                "val_f1": [], "lr": []}
@@ -533,6 +537,14 @@ def train(config: dict = CONFIG, use_cached: bool = False):
         cls_str = "  ".join(f"{k}:{v:.3f}" for k, v in val_metrics["per_class"].items())
         print(f"         Per-class: {cls_str}")
 
+        # SWA snapshot — collect promising checkpoints (BEFORE EMA restore so we
+        # snapshot whatever weights produced the eval metric)
+        if val_metrics["macro_f1"] >= swa_threshold:
+            swa_checkpoints.append((
+                epoch, val_metrics["macro_f1"],
+                {k: v.detach().cpu().clone() for k, v in model.state_dict().items()},
+            ))
+
         # Early stopping on macro F1 (model has EMA weights during save)
         should_stop = early_stopper(val_metrics["macro_f1"], model, val_metrics)
         if ema is not None:
@@ -551,7 +563,46 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     with open("checkpoints/history.json", "w") as f:
         json.dump(history, f, indent=2)
 
-    # Load best model (EMA weights if used) and evaluate on test set
+    # SWA: average top-K saved checkpoints (only if collected)
+    swa_top_k = config.get("swa_top_k", 0)
+    if swa_top_k > 0 and len(swa_checkpoints) >= 2:
+        swa_checkpoints.sort(key=lambda x: x[1], reverse=True)
+        top = swa_checkpoints[:swa_top_k]
+        print(f"\n=== SWA: averaging top {len(top)} checkpoints ===")
+        for ep, f1 in [(t[0], t[1]) for t in top]:
+            print(f"  epoch {ep}: F1={f1:.4f}")
+        keys = top[0][2].keys()
+        avg_state = {}
+        for k in keys:
+            t0 = top[0][2][k]
+            if t0.is_floating_point():
+                stacked = torch.stack([s[2][k].float() for s in top], dim=0)
+                avg_state[k] = stacked.mean(dim=0).to(t0.dtype)
+            else:
+                avg_state[k] = t0
+        model.load_state_dict({k: v.to(device) for k, v in avg_state.items()})
+        # Recompute BN running stats on train data
+        model.train()
+        with torch.no_grad():
+            for batch in train_loader:
+                cat = batch["cat_feats"].to(device, non_blocking=True)
+                num = batch["num_feats"].to(device, non_blocking=True)
+                mask = batch["padding_mask"].to(device, non_blocking=True)
+                _ = model(cat, num, mask)
+        model.eval()
+        swa_val = evaluate(model, val_loader, None, device, config)
+        print(f"\nSWA val_macro_f1: {swa_val['macro_f1']:.6f}")
+        for k, v in swa_val["per_class"].items():
+            print(f"  swa_{k}: {v:.4f}")
+        if swa_val["macro_f1"] > early_stopper.best_score:
+            print(f"SWA beats single best ({swa_val['macro_f1']:.4f} > {early_stopper.best_score:.4f}) — saving as best")
+            torch.save(model.state_dict(), early_stopper.checkpoint_path)
+            early_stopper.best_score = swa_val["macro_f1"]
+            early_stopper.best_metrics = swa_val
+        else:
+            print(f"SWA did not beat single best ({swa_val['macro_f1']:.4f} vs {early_stopper.best_score:.4f})")
+
+    # Load best model and evaluate on test set
     print("\n=== Test Evaluation ===")
     model.load_state_dict(torch.load("checkpoints/best_model.pt", weights_only=True))
     test_metrics = evaluate(model, test_loader, None, device, config)
@@ -584,7 +635,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
-    config = {**CONFIG, "patience": 30,
+    config = {**CONFIG, "patience": 15,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
@@ -592,7 +643,8 @@ if __name__ == "__main__":
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.30,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.0, "ema_decay": 0.999, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.3,
+              "focal_gamma": 0.0, "ema_decay": 0.0, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.0,
               "drop_path_rate": 0.0,
-              "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0}
+              "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0,
+              "swa_top_k": 5, "swa_threshold": 0.80}
     model, metrics = train(config=config, use_cached=use_cached)
