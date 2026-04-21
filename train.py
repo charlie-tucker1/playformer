@@ -136,28 +136,40 @@ class EarlyStopper:
 # ---------------------------------------------------------------------------
 
 class EMA:
-    """Exponential moving average of model parameters."""
+    """EMA of model parameters only — buffers (BN running stats) stay live.
+
+    Why: averaging BN running_mean/running_var into the shadow biases them
+    toward zero-init for many epochs, breaking eval normalization.
+    """
 
     def __init__(self, model: nn.Module, decay: float = 0.999):
         self.decay = decay
-        self.shadow = {k: v.clone().detach() for k, v in model.state_dict().items()}
+        self.shadow = {
+            name: p.detach().clone()
+            for name, p in model.named_parameters() if p.requires_grad
+        }
+        self._backup: dict = {}
 
     @torch.no_grad()
     def update(self, model: nn.Module):
-        for k, v in model.state_dict().items():
-            if v.is_floating_point():
-                self.shadow[k].lerp_(v, 1.0 - self.decay)
-            else:
-                self.shadow[k].copy_(v)
+        for name, p in model.named_parameters():
+            if name in self.shadow:
+                self.shadow[name].lerp_(p.detach(), 1.0 - self.decay)
 
+    @torch.no_grad()
     def apply(self, model: nn.Module):
-        """Copy EMA weights into model (save originals first)."""
-        self._backup = {k: v.clone() for k, v in model.state_dict().items()}
-        model.load_state_dict(self.shadow)
+        self._backup = {}
+        for name, p in model.named_parameters():
+            if name in self.shadow:
+                self._backup[name] = p.detach().clone()
+                p.data.copy_(self.shadow[name])
 
+    @torch.no_grad()
     def restore(self, model: nn.Module):
-        """Restore original weights."""
-        model.load_state_dict(self._backup)
+        for name, p in model.named_parameters():
+            if name in self._backup:
+                p.data.copy_(self._backup[name])
+        self._backup = {}
 
     def state_dict(self):
         return self.shadow
@@ -373,11 +385,9 @@ def compute_action_weights() -> torch.Tensor:
 
 
 def compute_play_weights() -> torch.Tensor:
-    """Run-biased weights for play head: {pass, run}.
-    Stronger inverse-frequency (power=1.1) to up-weight run vs pass.
-    """
+    """Inverse frequency weights for play head: {pass, run}."""
     freq = torch.tensor([0.582, 0.418])  # pass/run ratio among non-special-teams plays
-    weights = (1.0 / freq) ** 1.1
+    weights = 1.0 / freq
     weights = weights / weights.sum() * len(weights)
     return weights
 
@@ -574,15 +584,15 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
-    config = {**CONFIG, "patience": 10,
+    config = {**CONFIG, "patience": 15,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
-              "n_layers": 4, "peak_lr": 2e-4, "betas": (0.9, 0.95),
+              "n_layers": 3, "peak_lr": 2e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.30,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.0, "ema_decay": 0.9995, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.35,
+              "focal_gamma": 0.0, "ema_decay": 0.9995, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.3,
               "drop_path_rate": 0.0,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0}
     model, metrics = train(config=config, use_cached=use_cached)
