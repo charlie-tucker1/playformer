@@ -136,14 +136,17 @@ class EarlyStopper:
 # ---------------------------------------------------------------------------
 
 class EMA:
-    """EMA of model parameters only — buffers (BN running stats) stay live.
+    """Bias-corrected EMA of model parameters (timm-style).
 
-    Why: averaging BN running_mean/running_var into the shadow biases them
-    toward zero-init for many epochs, breaking eval normalization.
+    Effective decay = min(target_decay, (1+step) / (warmup_factor+step)) — small
+    early so the shadow tracks the rapidly-improving model, then asymptotes to
+    target_decay for late-stage smoothing. Buffers (BN running stats) stay live.
     """
 
-    def __init__(self, model: nn.Module, decay: float = 0.999):
+    def __init__(self, model: nn.Module, decay: float = 0.999, warmup_factor: int = 100):
         self.decay = decay
+        self.warmup_factor = warmup_factor
+        self.step_count = 0
         self.shadow = {
             name: p.detach().clone()
             for name, p in model.named_parameters() if p.requires_grad
@@ -152,9 +155,11 @@ class EMA:
 
     @torch.no_grad()
     def update(self, model: nn.Module):
+        self.step_count += 1
+        eff = min(self.decay, (1 + self.step_count) / (self.warmup_factor + self.step_count))
         for name, p in model.named_parameters():
             if name in self.shadow:
-                self.shadow[name].lerp_(p.detach(), 1.0 - self.decay)
+                self.shadow[name].lerp_(p.detach(), 1.0 - eff)
 
     @torch.no_grad()
     def apply(self, model: nn.Module):
