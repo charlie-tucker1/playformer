@@ -10,7 +10,7 @@ from dataset import build_datasets
 
 # Constants used by train.py during autoresearch
 CACHE_DIR = Path("data/cached")
-TIME_BUDGET = 480  # 8 minutes wall-clock cap per experiment
+TIME_BUDGET = 1800  # 30 minutes wall-clock cap per experiment
 
 
 def prepare(config: dict = CONFIG):
