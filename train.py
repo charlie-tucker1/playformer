@@ -463,7 +463,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     # Early stopping
     early_stopper = EarlyStopper(
         patience=config["patience"],
-        checkpoint_path="checkpoints/best_model.pt",
+        checkpoint_path=config.get("checkpoint_path", "checkpoints/best_model.pt"),
     )
 
     # EMA
@@ -593,7 +593,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
     # Load best model and evaluate on test set
     print("\n=== Test Evaluation ===")
-    model.load_state_dict(torch.load("checkpoints/best_model.pt", weights_only=True))
+    model.load_state_dict(torch.load(config.get("checkpoint_path", "checkpoints/best_model.pt"), weights_only=True))
     test_metrics = evaluate(model, test_loader, None, device, config)
     print(f"Test Accuracy: {test_metrics['accuracy']:.4f}")
     print(f"Test Macro F1: {test_metrics['macro_f1']:.4f}")
@@ -624,6 +624,13 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
+    seed_override = None
+    ckpt_override = None
+    for i, a in enumerate(sys.argv):
+        if a == "--seed" and i + 1 < len(sys.argv):
+            seed_override = int(sys.argv[i + 1])
+        elif a == "--ckpt" and i + 1 < len(sys.argv):
+            ckpt_override = sys.argv[i + 1]
     config = {**CONFIG, "patience": 15,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
@@ -632,8 +639,12 @@ if __name__ == "__main__":
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.20,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.0, "ema_decay": 0.0, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.05,
+              "focal_gamma": 0.0, "ema_decay": 0.0, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.0,
               "drop_path_rate": 0.0,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0,
               "swa_top_k": 3, "swa_threshold": 0.84}
+    if seed_override is not None:
+        config["seed"] = seed_override
+    if ckpt_override is not None:
+        config["checkpoint_path"] = ckpt_override
     model, metrics = train(config=config, use_cached=use_cached)
