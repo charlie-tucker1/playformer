@@ -75,12 +75,13 @@ class WarmupCosineScheduler:
         self.warmup_steps = warmup_steps
         self.total_steps = total_steps
         self.current_step = 0
+        self.lr_mults = [pg["lr"] / peak_lr for pg in optimizer.param_groups]
 
     def step(self):
         self.current_step += 1
         lr = self._compute_lr()
-        for pg in self.optimizer.param_groups:
-            pg["lr"] = lr
+        for pg, mult in zip(self.optimizer.param_groups, self.lr_mults):
+            pg["lr"] = lr * mult
 
     def _compute_lr(self) -> float:
         if self.current_step <= self.warmup_steps:
@@ -633,6 +634,6 @@ if __name__ == "__main__":
               "weight_decay": 1e-3,
               "focal_gamma": 0.0, "ema_decay": 0.0, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.0,
               "drop_path_rate": 0.0,
-              "play_head_lr_mult": 1.0, "action_head_lr_mult": 2.0,
+              "play_head_lr_mult": 2.0, "action_head_lr_mult": 1.0,
               "swa_top_k": 0, "swa_threshold": 0.85}
     model, metrics = train(config=config, use_cached=use_cached)
