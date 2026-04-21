@@ -141,6 +141,14 @@ class PlayFormer(nn.Module):
             encoder_layer,
             num_layers=config["n_layers"],
         )
+        # Stochastic depth (DropPath): linearly-scaled per-layer skip probability.
+        # Rate 0.0 means standard behavior (use nn.TransformerEncoder forward).
+        self.drop_path_rate = config.get("drop_path_rate", 0.0)
+        if self.drop_path_rate > 0:
+            n_layers = config["n_layers"]
+            self.drop_path_probs = [
+                self.drop_path_rate * i / max(1, n_layers - 1) for i in range(n_layers)
+            ]
 
         # Final layer norm
         self.final_norm = nn.LayerNorm(d_model)
@@ -207,8 +215,14 @@ class PlayFormer(nn.Module):
         # 3. Build causal mask
         causal_mask = self._generate_causal_mask(T, x.device)
 
-        # 4. Transformer encoder
-        x = self.transformer(x, mask=causal_mask, src_key_padding_mask=padding_mask)
+        # 4. Transformer encoder (with optional stochastic depth)
+        if self.drop_path_rate > 0 and self.training:
+            for layer, p in zip(self.transformer.layers, self.drop_path_probs):
+                if p > 0 and torch.rand((), device=x.device).item() < p:
+                    continue  # skip layer entirely (identity)
+                x = layer(x, src_mask=causal_mask, src_key_padding_mask=padding_mask)
+        else:
+            x = self.transformer(x, mask=causal_mask, src_key_padding_mask=padding_mask)
 
         # 5. Final LayerNorm
         x = self.final_norm(x)

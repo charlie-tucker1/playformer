@@ -1,7 +1,11 @@
 __pycache__/
 data/
-checkpoints/
+checkpoints/*
+!checkpoints/best_seed42.pt
+!checkpoints/best_seed43.pt
 figures/
 run.log
 results.tsv
 .claude/
+*.log
+

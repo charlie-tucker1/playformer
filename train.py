@@ -75,12 +75,13 @@ class WarmupCosineScheduler:
         self.warmup_steps = warmup_steps
         self.total_steps = total_steps
         self.current_step = 0
+        self.lr_mults = [pg["lr"] / peak_lr for pg in optimizer.param_groups]
 
     def step(self):
         self.current_step += 1
         lr = self._compute_lr()
-        for pg in self.optimizer.param_groups:
-            pg["lr"] = lr
+        for pg, mult in zip(self.optimizer.param_groups, self.lr_mults):
+            pg["lr"] = lr * mult
 
     def _compute_lr(self) -> float:
         if self.current_step <= self.warmup_steps:
@@ -212,7 +213,7 @@ def train_one_epoch(
         labels = batch["labels"].to(device, non_blocking=True)
         padding_mask = batch["padding_mask"].to(device, non_blocking=True)
 
-        with autocast(device_type="cuda", dtype=torch.float16):
+        with autocast(device_type="cuda", dtype=torch.bfloat16):
             combined, action_logits, play_logits = model(
                 cat_feats, num_feats, padding_mask, return_heads=True
             )
@@ -294,7 +295,7 @@ def evaluate(
         labels = batch["labels"].to(device, non_blocking=True)
         padding_mask = batch["padding_mask"].to(device, non_blocking=True)
 
-        with autocast(device_type="cuda", dtype=torch.float16):
+        with autocast(device_type="cuda", dtype=torch.bfloat16):
             logits = model(cat_feats, num_feats, padding_mask)
             # CE on log-probs gives correct cross-entropy: -log P(target)
             flat_logits = logits.reshape(-1, config["n_classes"])
@@ -365,9 +366,9 @@ class FocalLoss(nn.Module):
 
 
 def compute_action_weights() -> torch.Tensor:
-    """Sqrt inverse frequency weights for action head: {play, punt, FG}."""
+    """Inverse frequency weights for action head: {play, punt, FG}."""
     freq = torch.tensor([0.90, 0.071, 0.029])
-    weights = 1.0 / freq.sqrt()
+    weights = 1.0 / freq
     weights = weights / weights.sum() * len(weights)
     return weights
 
@@ -462,12 +463,16 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     # Early stopping
     early_stopper = EarlyStopper(
         patience=config["patience"],
-        checkpoint_path="checkpoints/best_model.pt",
+        checkpoint_path=config.get("checkpoint_path", "checkpoints/best_model.pt"),
     )
 
     # EMA
     ema_decay = config.get("ema_decay", 0.0)
     ema = EMA(model, decay=ema_decay) if ema_decay > 0 else None
+
+    # SWA: collect (epoch, val_f1, state_dict_clone) when val_f1 exceeds threshold
+    swa_threshold = config.get("swa_threshold", 0.83)
+    swa_checkpoints: list = []
 
     # Training history
     history = {"train_loss": [], "train_acc": [], "val_loss": [], "val_acc": [],
@@ -521,6 +526,14 @@ def train(config: dict = CONFIG, use_cached: bool = False):
         cls_str = "  ".join(f"{k}:{v:.3f}" for k, v in val_metrics["per_class"].items())
         print(f"         Per-class: {cls_str}")
 
+        # SWA snapshot — collect promising checkpoints (BEFORE EMA restore so we
+        # snapshot whatever weights produced the eval metric)
+        if val_metrics["macro_f1"] >= swa_threshold:
+            swa_checkpoints.append((
+                epoch, val_metrics["macro_f1"],
+                {k: v.detach().cpu().clone() for k, v in model.state_dict().items()},
+            ))
+
         # Early stopping on macro F1 (model has EMA weights during save)
         should_stop = early_stopper(val_metrics["macro_f1"], model, val_metrics)
         if ema is not None:
@@ -539,9 +552,48 @@ def train(config: dict = CONFIG, use_cached: bool = False):
     with open("checkpoints/history.json", "w") as f:
         json.dump(history, f, indent=2)
 
-    # Load best model (EMA weights if used) and evaluate on test set
+    # SWA: average top-K saved checkpoints (only if collected)
+    swa_top_k = config.get("swa_top_k", 0)
+    if swa_top_k > 0 and len(swa_checkpoints) >= 2:
+        swa_checkpoints.sort(key=lambda x: x[1], reverse=True)
+        top = swa_checkpoints[:swa_top_k]
+        print(f"\n=== SWA: averaging top {len(top)} checkpoints ===")
+        for ep, f1 in [(t[0], t[1]) for t in top]:
+            print(f"  epoch {ep}: F1={f1:.4f}")
+        keys = top[0][2].keys()
+        avg_state = {}
+        for k in keys:
+            t0 = top[0][2][k]
+            if t0.is_floating_point():
+                stacked = torch.stack([s[2][k].float() for s in top], dim=0)
+                avg_state[k] = stacked.mean(dim=0).to(t0.dtype)
+            else:
+                avg_state[k] = t0
+        model.load_state_dict({k: v.to(device) for k, v in avg_state.items()})
+        # Recompute BN running stats on train data
+        model.train()
+        with torch.no_grad():
+            for batch in train_loader:
+                cat = batch["cat_feats"].to(device, non_blocking=True)
+                num = batch["num_feats"].to(device, non_blocking=True)
+                mask = batch["padding_mask"].to(device, non_blocking=True)
+                _ = model(cat, num, mask)
+        model.eval()
+        swa_val = evaluate(model, val_loader, None, device, config)
+        print(f"\nSWA val_macro_f1: {swa_val['macro_f1']:.6f}")
+        for k, v in swa_val["per_class"].items():
+            print(f"  swa_{k}: {v:.4f}")
+        if swa_val["macro_f1"] > early_stopper.best_score:
+            print(f"SWA beats single best ({swa_val['macro_f1']:.4f} > {early_stopper.best_score:.4f}) — saving as best")
+            torch.save(model.state_dict(), early_stopper.checkpoint_path)
+            early_stopper.best_score = swa_val["macro_f1"]
+            early_stopper.best_metrics = swa_val
+        else:
+            print(f"SWA did not beat single best ({swa_val['macro_f1']:.4f} vs {early_stopper.best_score:.4f})")
+
+    # Load best model and evaluate on test set
     print("\n=== Test Evaluation ===")
-    model.load_state_dict(torch.load("checkpoints/best_model.pt", weights_only=True))
+    model.load_state_dict(torch.load(config.get("checkpoint_path", "checkpoints/best_model.pt"), weights_only=True))
     test_metrics = evaluate(model, test_loader, None, device, config)
     print(f"Test Accuracy: {test_metrics['accuracy']:.4f}")
     print(f"Test Macro F1: {test_metrics['macro_f1']:.4f}")
@@ -572,14 +624,27 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
-    config = {**CONFIG, "patience": 10,
+    seed_override = None
+    ckpt_override = None
+    for i, a in enumerate(sys.argv):
+        if a == "--seed" and i + 1 < len(sys.argv):
+            seed_override = int(sys.argv[i + 1])
+        elif a == "--ckpt" and i + 1 < len(sys.argv):
+            ckpt_override = sys.argv[i + 1]
+    config = {**CONFIG, "patience": 15,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
-              "n_layers": 3, "peak_lr": 2e-4, "betas": (0.9, 0.95),
+              "n_layers": 3, "peak_lr": 1.5e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
-              "warmup_steps": 200, "dropout": 0.30,
+              "warmup_steps": 200, "dropout": 0.20,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.0, "ema_decay": 0.9995, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.3,
-              "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0}
+              "focal_gamma": 0.0, "ema_decay": 0.0, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.0,
+              "drop_path_rate": 0.0,
+              "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0,
+              "swa_top_k": 3, "swa_threshold": 0.84}
+    if seed_override is not None:
+        config["seed"] = seed_override
+    if ckpt_override is not None:
+        config["checkpoint_path"] = ckpt_override
     model, metrics = train(config=config, use_cached=use_cached)
