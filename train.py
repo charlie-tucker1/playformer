@@ -624,7 +624,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
-    config = {**CONFIG, "patience": 10,
+    config = {**CONFIG, "patience": 15,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
@@ -635,5 +635,5 @@ if __name__ == "__main__":
               "focal_gamma": 0.0, "ema_decay": 0.0, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.0,
               "drop_path_rate": 0.0,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0,
-              "swa_top_k": 5, "swa_threshold": 0.84}
+              "swa_top_k": 8, "swa_threshold": 0.83}
     model, metrics = train(config=config, use_cached=use_cached)
