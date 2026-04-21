@@ -365,9 +365,9 @@ class FocalLoss(nn.Module):
 
 
 def compute_action_weights() -> torch.Tensor:
-    """Sqrt inverse frequency weights for action head: {play, punt, FG}."""
+    """Inverse frequency weights for action head: {play, punt, FG}."""
     freq = torch.tensor([0.90, 0.071, 0.029])
-    weights = 1.0 / freq.sqrt()
+    weights = 1.0 / freq
     weights = weights / weights.sum() * len(weights)
     return weights
 
