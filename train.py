@@ -212,7 +212,7 @@ def train_one_epoch(
         labels = batch["labels"].to(device, non_blocking=True)
         padding_mask = batch["padding_mask"].to(device, non_blocking=True)
 
-        with autocast(device_type="cuda", dtype=torch.float16):
+        with autocast(device_type="cuda", dtype=torch.bfloat16):
             combined, action_logits, play_logits = model(
                 cat_feats, num_feats, padding_mask, return_heads=True
             )
@@ -294,7 +294,7 @@ def evaluate(
         labels = batch["labels"].to(device, non_blocking=True)
         padding_mask = batch["padding_mask"].to(device, non_blocking=True)
 
-        with autocast(device_type="cuda", dtype=torch.float16):
+        with autocast(device_type="cuda", dtype=torch.bfloat16):
             logits = model(cat_feats, num_feats, padding_mask)
             # CE on log-probs gives correct cross-entropy: -log P(target)
             flat_logits = logits.reshape(-1, config["n_classes"])
@@ -627,12 +627,12 @@ if __name__ == "__main__":
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
-              "n_layers": 3, "peak_lr": 1e-4, "betas": (0.9, 0.95),
+              "n_layers": 3, "peak_lr": 2e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
-              "warmup_steps": 1000, "dropout": 0.30,
+              "warmup_steps": 200, "dropout": 0.30,
               "weight_decay": 1e-3,
               "focal_gamma": 0.0, "ema_decay": 0.9995, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.3,
               "drop_path_rate": 0.0,
-              "play_head_lr_mult": 1.0, "action_head_lr_mult": 0.3,
+              "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0,
               "swa_top_k": 0, "swa_threshold": 0.85}
     model, metrics = train(config=config, use_cached=use_cached)
