@@ -373,11 +373,9 @@ def compute_action_weights() -> torch.Tensor:
 
 
 def compute_play_weights() -> torch.Tensor:
-    """Run-biased weights for play head: {pass, run}.
-    Stronger inverse-frequency (power=1.1) to up-weight run vs pass.
-    """
+    """Inverse frequency weights for play head: {pass, run}."""
     freq = torch.tensor([0.582, 0.418])  # pass/run ratio among non-special-teams plays
-    weights = (1.0 / freq) ** 1.1
+    weights = 1.0 / freq
     weights = weights / weights.sum() * len(weights)
     return weights
 
@@ -625,15 +623,15 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
-    config = {**CONFIG, "patience": 15,
+    config = {**CONFIG, "patience": 10,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
-              "n_layers": 4, "peak_lr": 2e-4, "betas": (0.9, 0.95),
+              "n_layers": 3, "peak_lr": 2e-4, "betas": (0.9, 0.95),
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.30,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.0, "ema_decay": 0.0, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.25,
+              "focal_gamma": 0.0, "ema_decay": 0.9995, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.3,
               "drop_path_rate": 0.0,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0,
               "swa_top_k": 0, "swa_threshold": 0.85}

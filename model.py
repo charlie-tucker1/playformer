@@ -166,9 +166,6 @@ class PlayFormer(nn.Module):
             nn.Linear(d_model, config["head_hidden"]),
             nn.GELU(),
             nn.Dropout(config["dropout"]),
-            nn.Linear(config["head_hidden"], config["head_hidden"]),
-            nn.GELU(),
-            nn.Dropout(config["dropout"]),
             nn.Linear(config["head_hidden"], 2),
         )
 
