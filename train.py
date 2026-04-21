@@ -136,17 +136,14 @@ class EarlyStopper:
 # ---------------------------------------------------------------------------
 
 class EMA:
-    """Bias-corrected EMA of model parameters (timm-style).
+    """EMA of model parameters only — buffers (BN running stats) stay live.
 
-    Effective decay = min(target_decay, (1+step) / (warmup_factor+step)) — small
-    early so the shadow tracks the rapidly-improving model, then asymptotes to
-    target_decay for late-stage smoothing. Buffers (BN running stats) stay live.
+    Why: averaging BN running_mean/running_var into the shadow biases them
+    toward zero-init and breaks eval normalization.
     """
 
-    def __init__(self, model: nn.Module, decay: float = 0.999, warmup_factor: int = 100):
+    def __init__(self, model: nn.Module, decay: float = 0.999):
         self.decay = decay
-        self.warmup_factor = warmup_factor
-        self.step_count = 0
         self.shadow = {
             name: p.detach().clone()
             for name, p in model.named_parameters() if p.requires_grad
@@ -155,11 +152,9 @@ class EMA:
 
     @torch.no_grad()
     def update(self, model: nn.Module):
-        self.step_count += 1
-        eff = min(self.decay, (1 + self.step_count) / (self.warmup_factor + self.step_count))
         for name, p in model.named_parameters():
             if name in self.shadow:
-                self.shadow[name].lerp_(p.detach(), 1.0 - eff)
+                self.shadow[name].lerp_(p.detach(), 1.0 - self.decay)
 
     @torch.no_grad()
     def apply(self, model: nn.Module):
@@ -589,7 +584,7 @@ def train(config: dict = CONFIG, use_cached: bool = False):
 
 if __name__ == "__main__":
     use_cached = "--cached" in sys.argv
-    config = {**CONFIG, "patience": 15,
+    config = {**CONFIG, "patience": 30,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
@@ -597,7 +592,7 @@ if __name__ == "__main__":
               "gradient_accumulation_steps": 2,
               "warmup_steps": 200, "dropout": 0.30,
               "weight_decay": 1e-3,
-              "focal_gamma": 0.0, "ema_decay": 0.9995, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.3,
+              "focal_gamma": 0.0, "ema_decay": 0.999, "label_smoothing": 0.0, "epochs": 100, "rdrop_alpha": 0.3,
               "drop_path_rate": 0.0,
               "play_head_lr_mult": 1.0, "action_head_lr_mult": 1.0}
     model, metrics = train(config=config, use_cached=use_cached)
