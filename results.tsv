@@ -149,3 +149,4 @@ fb1f4ce	0.855307	0.756871	0.760021	0.699864	0.974479	0.996380	213.5	discard	acti
 8f1b439	0.854998	0.756871	0.762704	0.696814	0.969800	0.997285	219.5	discard	play_head_lr_mult=2.0 (with scheduler fix; -0.0005)
 ab102f8	0.854237	0.752557	0.740076	0.715932	0.976180	0.997285	196.7	discard	dropout=0.30 (no R-Drop/EMA; -0.001 vs 0.20)
 132d79b	0.850735	0.752712	0.738759	0.725831	0.933645	0.985520	275.0	discard	EMA-only decay=0.999 (works! not collapsed; -0.005 vs no-EMA)
+0ab6e86	0.735128	0.719131	0.740564	0.725559	0.440664	0.828054	440.4	discard	EMA 0.999 + R-Drop 0.3 (punt collapsed; combination broken in current env)
