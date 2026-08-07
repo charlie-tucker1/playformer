@@ -631,7 +631,7 @@ if __name__ == "__main__":
             seed_override = int(sys.argv[i + 1])
         elif a == "--ckpt" and i + 1 < len(sys.argv):
             ckpt_override = sys.argv[i + 1]
-    config = {**CONFIG, "patience": 15,
+    config = {**CONFIG, "patience": 25,
               "train_seasons": list(range(2006, 2023)),
               "n_numerical": 25,
               "d_model": 256, "n_heads": 4, "d_ff": 1024, "head_hidden": 128,
