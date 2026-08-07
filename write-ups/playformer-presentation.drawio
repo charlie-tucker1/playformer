@@ -1,0 +1,428 @@
+<mxfile host="app.diagrams.net" modified="2026-04-21T00:00:00.000Z" agent="Claude" version="24.7.0" type="device">
+  <diagram name="Hero Pipeline" id="hero">
+    <mxGraphModel dx="1600" dy="1800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="PlayFormer" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=30;fontStyle=1;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="60" y="22" width="880" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Predicting the next NFL play from drive history" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;fontStyle=2;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="60" y="66" width="880" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="inp_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9E6;strokeColor=#D4A017;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="90" y="120" width="820" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="inp_title" value="Drive history &#8212; a sequence of plays" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#6B4E00;" vertex="1" parent="1">
+          <mxGeometry x="100" y="130" width="800" height="26" as="geometry" />
+        </mxCell>
+
+        <mxCell id="play1" value="&lt;b&gt;Play 1&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555&quot;&gt;1st &amp; 10 &#183; run&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B6914;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="105" y="175" width="130" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="play2" value="&lt;b&gt;Play 2&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555&quot;&gt;2nd &amp; 7 &#183; pass&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B6914;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="275" y="175" width="130" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="play3" value="&lt;b&gt;Play 3&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555&quot;&gt;3rd &amp; 2 &#183; run&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B6914;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="445" y="175" width="130" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="dots" value="&#8230;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=28;fontStyle=1;fontColor=#8B6914;" vertex="1" parent="1">
+          <mxGeometry x="615" y="175" width="130" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="playt" value="&lt;b&gt;Play t&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px;color:#C0392B;font-weight:bold&quot;&gt;?&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#C0392B;strokeWidth=2.5;fontFamily=Helvetica;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="785" y="175" width="130" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="inp_caption" value="each play carries: down, yards to go, score, clock, field position, formation, previous play type, &#8230;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=2;fontColor=#6B4E00;" vertex="1" parent="1">
+          <mxGeometry x="100" y="260" width="800" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arr1" value="" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="305" as="sourcePoint" />
+            <mxPoint x="500" y="355" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arr1_lbl" value="tokenize each play" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=2;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="515" y="320" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tok_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1E88E5;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="90" y="370" width="820" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="tok_title" value="1. Tokenize each play &#8594; one 256-dim vector" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="380" width="800" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tok_cat" value="&lt;b&gt;Categorical&lt;/b&gt;&lt;br&gt;down, team, formation, quarter, &amp;hellip;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#555;font-style:italic&quot;&gt;learned embeddings&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E88E5;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="120" y="420" width="340" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="tok_num" value="&lt;b&gt;Numerical&lt;/b&gt;&lt;br&gt;yards, score diff, clock, win prob, &amp;hellip;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#555;font-style:italic&quot;&gt;small MLP&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E88E5;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="540" y="420" width="340" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arr2" value="" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="525" as="sourcePoint" />
+            <mxPoint x="500" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arr2_lbl" value="+ positional encoding" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=2;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="515" y="542" width="240" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tx_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#D97706;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="90" y="595" width="820" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="tx_title" value="2. Transformer &#8212; plays attend to prior plays" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#92400E;" vertex="1" parent="1">
+          <mxGeometry x="100" y="605" width="800" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tx_x3" value="&lt;b&gt;&#215; 3&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=22;fontStyle=1;fontColor=#92400E;" vertex="1" parent="1">
+          <mxGeometry x="850" y="715" width="60" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mha" value="&lt;b&gt;Causal Self-Attention&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#555&quot;&gt;each play looks at prior plays only&amp;nbsp;&amp;middot;&amp;nbsp;4 heads in parallel&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="140" y="650" width="660" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="tx_arr" value="" style="endArrow=classic;html=1;rounded=0;strokeColor=#92400E;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="735" as="sourcePoint" />
+            <mxPoint x="470" y="770" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ffn" value="&lt;b&gt;Feed-Forward&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#555&quot;&gt;refine each play&amp;#39;s representation&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="140" y="775" width="660" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="tx_foot" value="residual connections &amp; layer norm between sub-layers" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontStyle=2;fontColor=#92400E;" vertex="1" parent="1">
+          <mxGeometry x="140" y="845" width="660" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arr3" value="" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="900" as="sourcePoint" />
+            <mxPoint x="500" y="955" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arr3_lbl" value="read the final play&amp;#39;s vector" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=2;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="515" y="917" width="260" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="head_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7C3AED;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="90" y="970" width="820" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="head_title" value="3. Dual classification heads" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#5B21B6;" vertex="1" parent="1">
+          <mxGeometry x="100" y="980" width="800" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="action_h" value="&lt;b&gt;Action head&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;play&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;punt&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;field goal&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#555;font-style:italic&quot;&gt;the &amp;quot;what kind of snap&amp;quot; decision&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="115" y="1020" width="380" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="play_h" value="&lt;b&gt;Play head&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;pass&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;run&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#555;font-style:italic&quot;&gt;only trained on actual plays &#8212; gradient-isolated&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="505" y="1020" width="380" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arr4" value="" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="1175" as="sourcePoint" />
+            <mxPoint x="500" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arr4_lbl" value="chain rule: P(pass) = P(play) &#215; P(pass | play)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=2;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="515" y="1192" width="400" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="out_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2.5;" vertex="1" parent="1">
+          <mxGeometry x="90" y="1245" width="820" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="out_lbl" value="&lt;b&gt;Prediction&lt;/b&gt; &#8212; probability over { pass, run, punt, field goal }" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=15;fontColor=#1B5E20;" vertex="1" parent="1">
+          <mxGeometry x="100" y="1260" width="800" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="out_ex" value="e.g.&amp;nbsp;&amp;nbsp;pass 0.54 &#183; run 0.31 &#183; punt 0.12 &#183; FG 0.03" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Courier New;fontSize=12;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="100" y="1290" width="800" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="footer" value="trained on NFL play-by-play, 2006&#8211;2022 &#183; validated 2023 &#183; tested 2024&amp;nbsp;&amp;nbsp;&#8212;&amp;nbsp;&amp;nbsp;val macro F1 &#8776; 0.86" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontStyle=2;fontColor=#718096;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1355" width="880" height="22" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Causal Self-Attention" id="causal">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="c_title" value="Causal Self-Attention" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=24;fontStyle=1;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="50" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="c_sub" value="each play attends to prior plays only &#8212; never to the future" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontStyle=2;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="50" y="56" width="900" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_tokens_title" value="&lt;b&gt;Who can Play 4 look at?&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="50" y="110" width="520" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ct1" value="Play 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=2;fontFamily=Helvetica;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="70" y="160" width="90" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ct2" value="Play 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=2;fontFamily=Helvetica;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="180" y="160" width="90" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ct3" value="Play 3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=2;fontFamily=Helvetica;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="290" y="160" width="90" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ct4" value="Play 4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57F17;strokeWidth=2.5;fontFamily=Helvetica;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="90" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ct5" value="Play 5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="510" y="160" width="90" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ca1" value="" style="endArrow=classic;html=1;curved=1;strokeColor=#2E7D32;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="ct1" target="ct4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="115" y="120" />
+              <mxPoint x="445" y="120" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ca2" value="" style="endArrow=classic;html=1;curved=1;strokeColor=#2E7D32;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="ct2" target="ct4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="225" y="130" />
+              <mxPoint x="445" y="130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ca3" value="" style="endArrow=classic;html=1;curved=1;strokeColor=#2E7D32;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="ct3" target="ct4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="335" y="140" />
+              <mxPoint x="445" y="140" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="ca_blocked" value="&#10060; cannot look forward" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=2;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="470" y="235" width="170" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="ca_x" value="" style="endArrow=classic;html=1;curved=1;strokeColor=#E53935;strokeWidth=2.5;dashed=1;dashPattern=6 4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="ct5" target="ct4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="555" y="250" />
+              <mxPoint x="445" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ca_x_lbl" value="&#215;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=22;fontStyle=1;fontColor=#E53935;" vertex="1" parent="1">
+          <mxGeometry x="485" y="235" width="30" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_leg1_sw" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="70" y="295" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c_leg1_tx" value="attended (prior plays)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="98" y="294" width="200" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c_leg2_sw" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57F17;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="300" y="295" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c_leg2_tx" value="current play (the query)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="328" y="294" width="220" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c_leg3_sw" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="550" y="295" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c_leg3_tx" value="masked out (future plays)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="578" y="294" width="220" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_mat_title" value="&lt;b&gt;Attention mask&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;span style=&quot;font-size:12px;color:#555&quot;&gt;(same idea, matrix view)&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="660" y="110" width="290" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cm_r00" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="710" y="145" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r01" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="750" y="145" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r02" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="790" y="145" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r03" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="830" y="145" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r04" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="870" y="145" width="40" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cm_r10" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="710" y="185" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r11" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="750" y="185" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r12" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="790" y="185" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r13" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="830" y="185" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r14" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="870" y="185" width="40" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cm_r20" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="710" y="225" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r21" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="750" y="225" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r22" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="790" y="225" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r23" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="830" y="225" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r24" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="870" y="225" width="40" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cm_r30" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57F17;strokeWidth=2;fontFamily=Courier New;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="710" y="265" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r31" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57F17;strokeWidth=2;fontFamily=Courier New;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="750" y="265" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r32" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57F17;strokeWidth=2;fontFamily=Courier New;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="790" y="265" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r33" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57F17;strokeWidth=2;fontFamily=Courier New;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="830" y="265" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r34" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#9E9E9E;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="870" y="265" width="40" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cm_r40" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="710" y="305" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r41" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="750" y="305" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r42" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="790" y="305" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r43" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="830" y="305" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_r44" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1;fontFamily=Courier New;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="870" y="305" width="40" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cm_xaxis" value="&lt;i&gt;key &#8594;&lt;/i&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="710" y="352" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="cm_yaxis" value="&lt;i&gt;query &#8595;&lt;/i&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=#4A5568;rotation=-90;" vertex="1" parent="1">
+          <mxGeometry x="660" y="215" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_why_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#4A5568;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="60" y="410" width="880" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c_why_title" value="&lt;b&gt;Why a mask, instead of just feeding plays one at a time?&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="80" y="425" width="840" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c_why_body" value="&lt;b&gt;Parallelism.&lt;/b&gt; During training, we process the whole drive in one forward pass and get gradients for every play&amp;#39;s prediction simultaneously. The mask is what makes this sound: each play&amp;#39;s prediction only depends on plays before it, so training-time and inference-time behaviors match exactly.&lt;br&gt;&lt;br&gt;&lt;b&gt;No peeking, no leakage.&lt;/b&gt; Without the mask, when predicting play 3, the model could attend to plays 4 and 5 &#8212; giving it information it wouldn&amp;#39;t have at inference time.&lt;br&gt;&lt;br&gt;&lt;b&gt;Same trick GPT uses.&lt;/b&gt; Causal masking is how language models predict the next word from prior words. We&amp;#39;re just swapping &amp;quot;words&amp;quot; for &amp;quot;plays.&amp;quot;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=12;fontColor=#1A202C;spacingLeft=4;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="455" width="840" height="190" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Dual-Head Factorization" id="dualhead">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="d_title" value="Dual-Head Factorization" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=24;fontStyle=1;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="50" y="20" width="900" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="d_sub" value="split the easy/rare decisions from the hard/frequent one" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontStyle=2;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="50" y="56" width="900" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d_tree_title" value="&lt;b&gt;Decision tree view&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="60" y="110" width="440" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d_x" value="&lt;b&gt;final play vector&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1E88E5;strokeWidth=2;fontFamily=Helvetica;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="200" y="150" width="160" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d_play" value="play" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7C3AED;strokeWidth=1.8;fontFamily=Helvetica;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="75" y="255" width="100" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="d_punt" value="punt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7C3AED;strokeWidth=1.8;fontFamily=Helvetica;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="230" y="255" width="100" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="d_fg" value="field goal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7C3AED;strokeWidth=1.8;fontFamily=Helvetica;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="385" y="255" width="100" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d_pass" value="pass" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1.8;fontFamily=Helvetica;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="370" width="90" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="d_run" value="run" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=1.8;fontFamily=Helvetica;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="140" y="370" width="90" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d_e1" value="P(play)" style="endArrow=classic;html=1;strokeColor=#7C3AED;strokeWidth=2;fontFamily=Helvetica;fontSize=11;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_x" target="d_play">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_e2" value="P(punt)" style="endArrow=classic;html=1;strokeColor=#7C3AED;strokeWidth=2;fontFamily=Helvetica;fontSize=11;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_x" target="d_punt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_e3" value="P(FG)" style="endArrow=classic;html=1;strokeColor=#7C3AED;strokeWidth=2;fontFamily=Helvetica;fontSize=11;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_x" target="d_fg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_e4" value="P(pass | play)" style="endArrow=classic;html=1;strokeColor=#2E7D32;strokeWidth=2;fontFamily=Helvetica;fontSize=11;fontColor=#1B5E20;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_play" target="d_pass">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_e5" value="P(run | play)" style="endArrow=classic;html=1;strokeColor=#2E7D32;strokeWidth=2;fontFamily=Helvetica;fontSize=11;fontColor=#1B5E20;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d_play" target="d_run">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d_legend" value="&lt;span style=&quot;color:#5B21B6&quot;&gt;&#9632; action head&lt;/span&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;span style=&quot;color:#1B5E20&quot;&gt;&#9632; play head&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="445" width="440" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d_right_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#4A5568;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="540" y="110" width="410" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="d_right_title" value="&lt;b&gt;Why two heads?&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="560" y="125" width="380" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="d_right_body" value="&lt;b&gt;Punt and field goal&lt;/b&gt; make up only &#8776;10% of plays, but the pre-snap signal is essentially deterministic (4th down, yard line, score). We nail them at &gt;99% with a small head.&lt;br&gt;&lt;br&gt;&lt;b&gt;Pass vs. run&lt;/b&gt; is the hard decision, and it&amp;#39;s &#8776;90% of plays. With one big 4-way softmax, the punt/FG gradients would dilute the pass/run signal.&lt;br&gt;&lt;br&gt;&lt;b&gt;Gradient isolation.&lt;/b&gt; The play head only sees pass/run examples. The action head sees every example. Neither head has its gradient polluted by examples outside its scope." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=12;fontColor=#1A202C;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="560" y="155" width="380" height="305" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d_bottom_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9E6;strokeColor=#D4A017;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="495" width="880" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="d_bot_title" value="&lt;b&gt;Chain rule combines them into the final 4-class distribution&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontColor=#6B4E00;" vertex="1" parent="1">
+          <mxGeometry x="70" y="505" width="860" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="d_bot_eq" value="P(pass) = P(play) &#215; P(pass | play)&lt;br&gt;P(run)&amp;nbsp;&amp;nbsp;= P(play) &#215; P(run | play)&lt;br&gt;P(punt) = P(punt)&lt;br&gt;P(FG)&amp;nbsp;&amp;nbsp;&amp;nbsp;= P(FG)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Courier New;fontSize=14;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="70" y="540" width="860" height="105" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
