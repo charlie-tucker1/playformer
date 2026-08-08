@@ -157,3 +157,5 @@ c6a6200	0.855639	0.756510	0.753389	0.707729	0.977456	0.995475	281.5	discard	SWA 
 2f65538	0.854237	0.752557	0.740076	0.715932	0.976180	0.997285	264.4	discard	SWA top-3 + dropout=0.30 (worse base; SWA didnt beat single best)
 88371da	0.855067	0.756949	0.765142	0.694102	0.968524	0.993665	238.7	discard	n_heads=8 + SWA top-3 (-0.0017 vs n_heads=4)
 df966b2	0.854859	0.755683	0.748025	0.713627	0.975330	0.991855	285.7	discard	peak_lr=2e-4 + SWA top-3 (-0.0019 vs 1.5e-4)
+7f8b026	0.852840	0.754391	0.757437	0.700881	0.953637	0.988235	409.0	discard	SWA top-3 + R-Drop alpha=0.05 (R-Drop hurts even at gentlest)
+ensemble	0.858975	0.7579	0.7463	0.7193	0.9868	1.0000	0.0	keep	Ensemble seeds 42+43 (+0.0023 vs single best; punt/FG improved)

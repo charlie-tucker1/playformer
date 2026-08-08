@@ -1,0 +1,77 @@
+<mxfile host="app.diagrams.net" modified="2026-04-21T00:00:00.000Z" agent="Claude" version="24.7.0" type="device">
+  <diagram name="Architecture (horizontal)" id="arch-h">
+    <mxGraphModel dx="1800" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="PlayFormer &#8212; architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=22;fontStyle=1;fontColor=#1A202C;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1440" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="3-layer causal Transformer over drive history &#183; dual-head classifier" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontStyle=2;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="40" y="58" width="1440" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="input" value="&lt;b&gt;Drive history&lt;/b&gt;&lt;br&gt;up to 20 prior plays&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#4A5568&quot;&gt;per play: 6 cat + 25 num feats&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#B7791F;strokeWidth=2;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="180" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tokenize" value="&lt;b&gt;Tokenize&lt;/b&gt;&lt;br&gt;cat &#8594; embeddings&lt;br&gt;num &#8594; MLP&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#4A5568&quot;&gt;concat &#8594; d = 256&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=2;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="260" y="240" width="180" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pe" value="&lt;b&gt;+ Positional&lt;/b&gt;&lt;br&gt;&lt;b&gt;encoding&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#4A5568&quot;&gt;(sinusoidal)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7FAFC;strokeColor=#4A5568;strokeWidth=2;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="480" y="255" width="110" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="transformer" value="&lt;b&gt;Causal Transformer&lt;/b&gt;&lt;br&gt;&lt;b&gt;encoder&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#234E52&quot;&gt;self-attn (causal mask) &#8594; FFN&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#234E52&quot;&gt;d = 256,&amp;nbsp; h = 4&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:14px;color:#234E52&quot;&gt;&#215; 3 layers&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6FFFA;strokeColor=#319795;strokeWidth=3;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="630" y="225" width="230" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="action" value="&lt;b&gt;Action head&lt;/b&gt;&lt;br&gt;softmax over&lt;br&gt;{ play, punt, FG }" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF5E6;strokeColor=#DD6B20;strokeWidth=2;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="195" width="180" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="play" value="&lt;b&gt;Play head&lt;/b&gt;&lt;br&gt;softmax over&lt;br&gt;{ pass, run }" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF5E6;strokeColor=#DD6B20;strokeWidth=2;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="345" width="180" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chain_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEFCBF;strokeColor=#B7791F;strokeWidth=2;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="195" width="340" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="chain_title" value="&lt;b&gt;Chain-rule output&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#6B4E00;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="208" width="340" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="chain_eq" value="P(pass) = P(play) &#215; P(pass | play)&lt;br&gt;P(run)&amp;nbsp; = P(play) &#215; P(run | play)&lt;br&gt;P(punt) = P(punt)&lt;br&gt;P(FG)&amp;nbsp;&amp;nbsp; = P(FG)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Courier New;fontSize=13;fontColor=#2D3748;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="245" width="300" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="chain_note" value="&#8721; = 1 by construction" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontStyle=2;fontColor=#6B4E00;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="402" width="340" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="input" target="tokenize">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tokenize" target="pe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="pe" target="transformer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="transformer" target="action">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="transformer" target="play">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.1875;entryDx=0;entryDy=0;" edge="1" parent="1" source="action" target="chain_bg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" style="endArrow=classic;html=1;rounded=0;strokeColor=#2D3748;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.8125;entryDx=0;entryDy=0;" edge="1" parent="1" source="play" target="chain_bg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
