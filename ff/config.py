@@ -137,6 +137,10 @@ class PlatformConfig:
     my_team_name: str | None = None
     espn_s2: str | None = None         # prefer env ESPN_S2
     swid: str | None = None            # prefer env ESPN_SWID
+    # manual platform: CSV files (see configs/rosters.example.csv); default configs/rosters.csv etc.
+    rosters_csv: str | None = None
+    schedule_csv: str | None = None
+    standings_csv: str | None = None
 
     def espn_cookies(self) -> dict[str, str] | None:
         s2 = self.espn_s2 or os.environ.get("ESPN_S2")
@@ -272,6 +276,8 @@ def league_config_from_sleeper(league: dict[str, Any], **overrides: Any) -> Leag
     settings = league.get("settings") or {}
     rec = scoring.get("rec", 0.0)
     preset = "ppr" if rec >= 1 else ("half_ppr" if rec > 0 else "standard")
+    # Sleeper publishes the complete list of scored stats: preset keys it does not mention score 0
+    scoring = {**{k: 0.0 for k in SCORING_PRESETS[preset]}, **scoring}
     playoff_teams = int(settings.get("playoff_teams", 6))
     start_week = int(settings.get("playoff_week_start", 15))
     n_rounds = 1 + max(0, (playoff_teams - 1)).bit_length() if playoff_teams > 1 else 1
@@ -302,18 +308,24 @@ def league_config_from_sleeper(league: dict[str, Any], **overrides: Any) -> Leag
 
 
 # ESPN statId -> scoring key. Values are points per unit (yardage ids are per yard).
-# NOTE: verified against ESPN default settings for the common ids; exotic ids are best effort.
+# Offense / kicking ids and the D/ST ids (93 blocked-kick TD, 97 blocked kicks, 103 INT TD, 104 fumble TD,
+# 121-125 points-allowed tiers) were reconciled against ESPN's 2025 actuals; exotic ids are best effort.
 ESPN_STAT_TO_KEY: dict[int, str] = {
     3: "pass_yd", 4: "pass_td", 19: "pass_2pt", 20: "pass_int",
     24: "rush_yd", 25: "rush_td", 26: "rush_2pt",
     42: "rec_yd", 43: "rec_td", 44: "rec_2pt", 53: "rec",
     72: "fum_lost", 68: "fum",
     74: "fgm_50p", 77: "fgm_40_49", 80: "fgm_0_39", 85: "fgmiss", 86: "xpm", 88: "xpmiss",
+    64: "pass_sack",
     89: "pts_allow_0", 90: "pts_allow_1_6", 91: "pts_allow_7_13", 92: "pts_allow_14_17",
-    93: "blk_kick", 95: "int", 96: "fum_rec", 97: "blk_kick_td", 98: "safe", 99: "sack",
-    101: "kr_td", 102: "pr_td", 103: "fum_rec_td", 104: "int_td",
-    123: "pts_allow_28_34", 124: "pts_allow_35_45", 125: "pts_allow_46p",
-    120: "pts_allow_18_21", 121: "pts_allow_22_27",
+    93: "blk_kick_td", 95: "int", 96: "fum_rec", 97: "blk_kick", 98: "safe", 99: "sack", 106: "ff",
+    101: "kr_td", 102: "pr_td", 103: "int_td", 104: "fum_rec_td",
+    # points-allowed tiers 18+ (ids verified against ESPN's 2025 D/ST actuals: 121 = 18-21 ... 125 = 46+)
+    121: "pts_allow_18_21", 122: "pts_allow_22_27", 123: "pts_allow_28_34", 124: "pts_allow_35_45", 125: "pts_allow_46p",
+    # yards-allowed tiers
+    128: "yds_allow_0_100", 129: "yds_allow_100_199", 130: "yds_allow_200_299", 131: "yds_allow_300_349",
+    132: "yds_allow_350_399", 133: "yds_allow_400_449", 134: "yds_allow_450_499", 135: "yds_allow_500_549",
+    136: "yds_allow_550p",
     17: "bonus_pass_yd_300", 18: "bonus_pass_yd_400", 37: "bonus_rush_yd_100", 38: "bonus_rush_yd_200",
     47: "bonus_rec_yd_100", 48: "bonus_rec_yd_200",
 }
@@ -344,6 +356,8 @@ def league_config_from_espn(settings: dict[str, Any], league_id: str | int, seas
             slots[name] = slots.get(name, 0) + int(n)
     rec = scoring.get("rec", 0.0)
     preset = "ppr" if rec >= 1 else ("half_ppr" if rec > 0 else "standard")
+    # ESPN lists every scored stat: preset keys absent from the league (e.g. the preset's 14-20 tier) score 0
+    scoring = {**{k: 0.0 for k in SCORING_PRESETS[preset]}, **scoring}
     sched = settings.get("scheduleSettings") or {}
     playoff_teams = int(sched.get("playoffTeamCount", 6))
     reg_weeks = int(sched.get("matchupPeriodCount", 14))

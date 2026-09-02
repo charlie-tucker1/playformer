@@ -24,7 +24,7 @@ import requests
 from ff.data.cache import DYNASTYPROCESS_BASE, download, raw_path, session
 from ff.data.ids import PlayerIdMap, dst_id_from_name, espn_team
 from ff.data.nflverse import current_season, is_offline, normalize_position, normalize_team
-from ff.paths import CACHE_DIR, RAW_DIR
+from ff.paths import CACHE_DIR
 from ff.schemas import dst_player_id
 from ff.utils import get_logger
 
@@ -157,7 +157,7 @@ def load_ffc_adp(season: int | None = None, fmt: str = "ppr", teams: int = 12, r
     name = f"ffc_adp_{f}_{season}.json" if teams == 12 else f"ffc_adp_{f}_{season}_{int(teams)}tm.json"
     max_age = 12.0 if season >= current_season() else None
     data = _fetch_json(url, raw_path(name), max_age_hours=max_age, refresh=refresh)
-    if not data or data.get("status") not in (None, "Success") and not data.get("players"):
+    if not isinstance(data, dict) or not data.get("players"):
         log.warning("FFC ADP unavailable for %s %s", f, season)
         return _empty(FFC_COLS)
     return parse_ffc_json(data, season, f, teams, ids)
@@ -351,7 +351,8 @@ def load_espn_projections(season: int | None = None, week: int | None = None, li
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_name(path.name + ".tmp")
             with open(tmp, "w") as f:
-                json.dump({"players": players, "season": season, "week": week_i, "fetched_at": _dt.datetime.utcnow().isoformat()}, f)
+                json.dump({"players": players, "season": season, "week": week_i,
+                           "fetched_at": _dt.datetime.now(_dt.timezone.utc).isoformat()}, f)
             tmp.replace(path)
         except Exception as exc:
             log.warning("ESPN projections fetch failed: %s", exc)
@@ -780,6 +781,7 @@ def market_snapshot(season: int | None = None, scoring: str = "ppr", refresh: bo
             m[c] = np.nan
     out = m[SNAPSHOT_COLS].copy()
     out = out[out["position"].isin(["QB", "RB", "WR", "TE", "K", "DST"]) | out["position"].isna()]
+    out = out[out["n_sources"] > 0]  # no ADP / projection / ECR / value -> no market prior
     sort_key = out["adp"].fillna(out["ecr"].fillna(9999) + 0.5)
     out = out.assign(_k=sort_key).sort_values(["_k", "ecr"]).drop(columns="_k").reset_index(drop=True)
     log.info("market_snapshot %s/%s: %d players (adp=%d espn=%d ecr=%d dp=%d)", season, sc, len(out),

@@ -32,7 +32,7 @@ import pandas as pd
 from scipy.special import ndtr
 
 from ff.config import NON_LINEUP_SLOTS, LeagueConfig
-from ff.engine.lineup import assign_slots, eligibility_matrix, optimize_lineup
+from ff.engine.lineup import assign_slots
 from ff.models.calibration import (
     QuantileParams, build_correlation_matrix, build_quantile_params, correlation_factor, nearest_psd, ppf_mixture,
 )
@@ -582,8 +582,7 @@ class SeasonSimulator:
             alive = np.zeros((n, P), dtype=bool)   # by seed index
             alive[:, :] = True
             for r in range(n_rounds):
-                surv = np.flatnonzero(alive[0])  # same count in every sim; per-sim indices differ -> compute per row
-                idx = np.argwhere(alive)
+                idx = np.argwhere(alive)          # same survivor count in every sim; indices differ per row
                 m = int(alive[0].sum())
                 seeds_alive = idx[:, 1].reshape(n, m)             # sorted ascending per row (argwhere is row-major)
                 if r == 0:

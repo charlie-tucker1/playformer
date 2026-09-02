@@ -1,0 +1,181 @@
+team_id,team_name,player,position,team,slot
+1,Gridiron Gang,Bo Nix,QB,DEN,QB
+1,Gridiron Gang,Christian McCaffrey,RB,SF,RB
+1,Gridiron Gang,Ashton Jeanty,RB,LV,RB
+1,Gridiron Gang,Stefon Diggs,WR,WAS,WR
+1,Gridiron Gang,Ladd McConkey,WR,LAC,WR
+1,Gridiron Gang,Juwan Johnson,TE,NO,TE
+1,Gridiron Gang,Breece Hall,RB,NYJ,FLEX
+1,Gridiron Gang,Brandon Aubrey,K,DAL,K
+1,Gridiron Gang,Denver Broncos,DEF,DEN,DEF
+1,Gridiron Gang,Geno Smith,QB,NYJ,BN
+1,Gridiron Gang,Jauan Jennings,WR,MIN,BN
+1,Gridiron Gang,Colby Parkinson,TE,LA,BN
+1,Gridiron Gang,Jayden Higgins,WR,HOU,BN
+1,Gridiron Gang,Terry McLaurin,WR,WAS,BN
+1,Gridiron Gang,Ryan Flournoy,WR,DAL,BN
+2,Waiver Wire Wizards,Dak Prescott,QB,DAL,QB
+2,Waiver Wire Wizards,RJ Harvey,RB,DEN,RB
+2,Waiver Wire Wizards,Zach Charbonnet,RB,SEA,RB
+2,Waiver Wire Wizards,Puka Nacua,WR,LA,WR
+2,Waiver Wire Wizards,Zay Flowers,WR,BAL,WR
+2,Waiver Wire Wizards,Kyle Pitts,TE,ATL,TE
+2,Waiver Wire Wizards,Rhamondre Stevenson,RB,NE,FLEX
+2,Waiver Wire Wizards,Harrison Butker,K,KC,K
+2,Waiver Wire Wizards,Baltimore Ravens,DEF,BAL,DEF
+2,Waiver Wire Wizards,Brock Purdy,QB,SF,BN
+2,Waiver Wire Wizards,DJ Moore,WR,BUF,BN
+2,Waiver Wire Wizards,Mark Andrews,TE,BAL,BN
+2,Waiver Wire Wizards,Jordan Mason,RB,MIN,BN
+2,Waiver Wire Wizards,J.K. Dobbins,RB,DEN,BN
+2,Waiver Wire Wizards,Pat Freiermuth,TE,PIT,BN
+3,Bench Warmers,Baker Mayfield,QB,TB,QB
+3,Bench Warmers,Bijan Robinson,RB,ATL,RB
+3,Bench Warmers,Travis Etienne,RB,NO,RB
+3,Bench Warmers,Michael Pittman,WR,PIT,WR
+3,Bench Warmers,Keenan Allen,WR,IND,WR
+3,Bench Warmers,Hunter Henry,TE,NE,TE
+3,Bench Warmers,Javonte Williams,RB,DAL,FLEX
+3,Bench Warmers,Jake Bates,K,DET,K
+3,Bench Warmers,Philadelphia Eagles,DEF,PHI,DEF
+3,Bench Warmers,Cam Ward,QB,TEN,BN
+3,Bench Warmers,Quentin Johnston,WR,LAC,BN
+3,Bench Warmers,Oronde Gadsden II,TE,LAC,BN
+3,Bench Warmers,Chimere Dike,WR,TEN,BN
+3,Bench Warmers,Cooper Kupp,WR,SEA,BN
+3,Bench Warmers,Mack Hollins,WR,NE,BN
+4,The Replacements,Caleb Williams,QB,CHI,QB
+4,The Replacements,Jahmyr Gibbs,RB,DET,RB
+4,The Replacements,Saquon Barkley,RB,PHI,RB
+4,The Replacements,Tee Higgins,WR,CIN,WR
+4,The Replacements,Alec Pierce,WR,IND,WR
+4,The Replacements,Dalton Schultz,TE,HOU,TE
+4,The Replacements,TreVeyon Henderson,RB,NE,FLEX
+4,The Replacements,Cam Little,K,JAX,K
+4,The Replacements,Minnesota Vikings,DEF,MIN,DEF
+4,The Replacements,C.J. Stroud,QB,HOU,BN
+4,The Replacements,Khalil Shakir,WR,BUF,BN
+4,The Replacements,Christian Watson,WR,GB,BN
+4,The Replacements,Luther Burden III,WR,CHI,BN
+4,The Replacements,Elic Ayomanor,WR,TEN,BN
+4,The Replacements,T.J. Hockenson,TE,MIN,BN
+5,Flex Appeal,Jalen Hurts,QB,PHI,QB
+5,Flex Appeal,Jonathan Taylor,RB,IND,RB
+5,Flex Appeal,Kyren Williams,RB,LA,RB
+5,Flex Appeal,Tetairoa McMillan,WR,CAR,WR
+5,Flex Appeal,Drake London,WR,ATL,WR
+5,Flex Appeal,Brock Bowers,TE,LV,TE
+5,Flex Appeal,Parker Washington,WR,JAX,FLEX
+5,Flex Appeal,Wil Lutz,K,DEN,K
+5,Flex Appeal,Houston Texans,DEF,HOU,DEF
+5,Flex Appeal,Lamar Jackson,QB,BAL,BN
+5,Flex Appeal,Romeo Doubs,WR,NE,BN
+5,Flex Appeal,Jordan Addison,WR,MIN,BN
+5,Flex Appeal,Marvin Harrison Jr.,WR,ARI,BN
+5,Flex Appeal,Malik Washington,WR,MIA,BN
+5,Flex Appeal,Tyjae Spears,RB,TEN,BN
+6,Touchdown Town,Jared Goff,QB,DET,QB
+6,Touchdown Town,Rico Dowdle,RB,PIT,RB
+6,Touchdown Town,Quinshon Judkins,RB,CLE,RB
+6,Touchdown Town,Jaxon Smith-Njigba,WR,SEA,WR
+6,Touchdown Town,Chris Olave,WR,NO,WR
+6,Touchdown Town,Dallas Goedert,TE,PHI,TE
+6,Touchdown Town,DeVonta Smith,WR,PHI,FLEX
+6,Touchdown Town,Jason Myers,K,SEA,K
+6,Touchdown Town,Kansas City Chiefs,DEF,KC,DEF
+6,Touchdown Town,Bryce Young,QB,CAR,BN
+6,Touchdown Town,Tre Tucker,WR,LV,BN
+6,Touchdown Town,Omarion Hampton,RB,LAC,BN
+6,Touchdown Town,Theo Johnson,TE,NYG,BN
+6,Touchdown Town,Tucker Kraft,TE,GB,BN
+6,Touchdown Town,Xavier Worthy,WR,KC,BN
+7,Late Round Larry,Trevor Lawrence,QB,JAX,QB
+7,Late Round Larry,D'Andre Swift,RB,CHI,RB
+7,Late Round Larry,Jaylen Warren,RB,PIT,RB
+7,Late Round Larry,Amon-Ra St. Brown,WR,DET,WR
+7,Late Round Larry,Justin Jefferson,WR,MIN,WR
+7,Late Round Larry,Harold Fannin Jr.,TE,CLE,TE
+7,Late Round Larry,Troy Franklin,WR,DEN,FLEX
+7,Late Round Larry,Chad Ryland,K,ARI,K
+7,Late Round Larry,Detroit Lions,DEF,DET,DEF
+7,Late Round Larry,Daniel Jones,QB,IND,BN
+7,Late Round Larry,George Kittle,TE,SF,BN
+7,Late Round Larry,Marquise Brown,WR,PHI,BN
+7,Late Round Larry,Cam Skattebo,RB,NYG,BN
+7,Late Round Larry,Kimani Vidal,RB,LAC,BN
+7,Late Round Larry,Devin Singletary,RB,NYG,BN
+8,Sunday Scaries,Justin Herbert,QB,LAC,QB
+8,Sunday Scaries,De'Von Achane,RB,MIA,RB
+8,Sunday Scaries,Derrick Henry,RB,BAL,RB
+8,Sunday Scaries,Wan'Dale Robinson,WR,TEN,WR
+8,Sunday Scaries,CeeDee Lamb,WR,DAL,WR
+8,Sunday Scaries,Colston Loveland,TE,CHI,TE
+8,Sunday Scaries,DK Metcalf,WR,PIT,FLEX
+8,Sunday Scaries,Will Reichard,K,MIN,K
+8,Sunday Scaries,Buffalo Bills,DEF,BUF,DEF
+8,Sunday Scaries,Aaron Rodgers,QB,PIT,BN
+8,Sunday Scaries,Rashid Shaheed,WR,SEA,BN
+8,Sunday Scaries,Josh Downs,WR,IND,BN
+8,Sunday Scaries,Dalton Kincaid,TE,BUF,BN
+8,Sunday Scaries,Brenton Strange,TE,JAX,BN
+8,Sunday Scaries,Sam LaPorta,TE,DET,BN
+9,Bye Week Blues,Patrick Mahomes,QB,KC,QB
+9,Bye Week Blues,Chase Brown,RB,CIN,RB
+9,Bye Week Blues,David Montgomery,RB,HOU,RB
+9,Bye Week Blues,Nico Collins,WR,HOU,WR
+9,Bye Week Blues,Emeka Egbuka,WR,TB,WR
+9,Bye Week Blues,Trey McBride,TE,ARI,TE
+9,Bye Week Blues,Deebo Samuel Sr.,WR,SF,FLEX
+9,Bye Week Blues,Spencer Shrader,K,IND,K
+9,Bye Week Blues,Pittsburgh Steelers,DEF,PIT,DEF
+9,Bye Week Blues,Jacoby Brissett,QB,ARI,BN
+9,Bye Week Blues,Rashee Rice,WR,KC,BN
+9,Bye Week Blues,Bucky Irving,RB,TB,BN
+9,Bye Week Blues,Chuba Hubbard,RB,CAR,BN
+9,Bye Week Blues,Aaron Jones,RB,MIN,BN
+9,Bye Week Blues,Dawson Knox,TE,BUF,BN
+10,Chasing Points,Matthew Stafford,QB,LA,QB
+10,Chasing Points,Tony Pollard,RB,TEN,RB
+10,Chasing Points,Tyrone Tracy Jr.,RB,NYG,RB
+10,Chasing Points,Ja'Marr Chase,WR,CIN,WR
+10,Chasing Points,Davante Adams,WR,LA,WR
+10,Chasing Points,Travis Kelce,TE,KC,TE
+10,Chasing Points,Courtland Sutton,WR,DEN,FLEX
+10,Chasing Points,Chris Boswell,K,PIT,K
+10,Chasing Points,Los Angeles Chargers,DEF,LAC,DEF
+10,Chasing Points,Jordan Love,QB,GB,BN
+10,Chasing Points,AJ Barner,TE,SEA,BN
+10,Chasing Points,Brian Thomas Jr.,WR,JAX,BN
+10,Chasing Points,Kayshon Boutte,WR,HOU,BN
+10,Chasing Points,Jerry Jeudy,WR,CLE,BN
+10,Chasing Points,Evan Engram,TE,DEN,BN
+11,Hail Mary Heroes,Josh Allen,QB,BUF,QB
+11,Hail Mary Heroes,Kenny Gainwell,RB,TB,RB
+11,Hail Mary Heroes,Kyle Monangai,RB,CHI,RB
+11,Hail Mary Heroes,George Pickens,WR,DAL,WR
+11,Hail Mary Heroes,Jameson Williams,WR,DET,WR
+11,Hail Mary Heroes,Jake Ferguson,TE,DAL,TE
+11,Hail Mary Heroes,Jaylen Waddle,WR,DEN,FLEX
+11,Hail Mary Heroes,Cameron Dicker,K,LAC,K
+11,Hail Mary Heroes,Seattle Seahawks,DEF,SEA,DEF
+11,Hail Mary Heroes,Sam Darnold,QB,SEA,BN
+11,Hail Mary Heroes,Rome Odunze,WR,CHI,BN
+11,Hail Mary Heroes,Jacory Croskey-Merritt,RB,WAS,BN
+11,Hail Mary Heroes,Chig Okonkwo,TE,WAS,BN
+11,Hail Mary Heroes,Cade Otton,TE,TB,BN
+11,Hail Mary Heroes,Keon Coleman,WR,BUF,BN
+12,Two Minute Drill,Drake Maye,QB,NE,QB
+12,Two Minute Drill,James Cook,RB,BUF,RB
+12,Two Minute Drill,Kenneth Walker III,RB,KC,RB
+12,Two Minute Drill,Michael Wilson,WR,ARI,WR
+12,Two Minute Drill,A.J. Brown,WR,NE,WR
+12,Two Minute Drill,Tyler Warren,TE,IND,TE
+12,Two Minute Drill,Jakobi Meyers,WR,JAX,FLEX
+12,Two Minute Drill,Tyler Bass,K,BUF,K
+12,Two Minute Drill,Green Bay Packers,DEF,GB,DEF
+12,Two Minute Drill,Jaxson Dart,QB,NYG,BN
+12,Two Minute Drill,Woody Marks,RB,HOU,BN
+12,Two Minute Drill,Rachaad White,RB,WAS,BN
+12,Two Minute Drill,Tyler Allgeier,RB,ARI,BN
+12,Two Minute Drill,Blake Corum,RB,LA,BN
+12,Two Minute Drill,Alvin Kamara,RB,NO,BN

@@ -112,6 +112,26 @@ Two findings shaped the release. First, **seed instability**: across 10 identica
 
 Training uses AdamW with linear-warmup + cosine decay, bfloat16 autocast, gradient accumulation, inverse-frequency class-weighted cross-entropy, early stopping on val macro F1, and top-3 SWA checkpoint averaging; focal loss, label smoothing, EMA, R-Drop, and stochastic depth are available as config flags for experimentation.
 
+## Fantasy football system
+
+The `ff/` package is a full machine-learning fantasy football system built on the same nflverse data:
+leak-free player-week features (2012-2025, 1,497 features), per-position LightGBM/XGBoost weekly and
+season projectors with quantiles and play probability, walk-forward backtests against market and
+naive baselines, and engines for the draft (VORP board, Monte Carlo draft assistant), lineups
+(win-probability optimizer), waivers (FAAB bids, streaming), trades and rest-of-season playoff /
+title simulations, wired to Sleeper / ESPN / manual-CSV leagues.
+
+```
+pip install -r requirements.txt
+python -m ff update-data && python -m ff build-features && python -m ff train
+python -m ff draft-board            # ff_outputs/draft_board_2026.md
+python -m ff sync && python -m ff report   # weekly: lineup, waivers, trades, odds -> ff_outputs/report_<season>_w<week>.md
+```
+
+See [`ff/README.md`](ff/README.md) for configuration (Sleeper / ESPN / manual), the draft-day and
+weekly workflows, what every number means and the limitations; [`ff/DESIGN.md`](ff/DESIGN.md) for the
+architecture; `ff_outputs/backtest_*.md` for the evaluation.
+
 ## Repository map
 
 | Path | What it is |

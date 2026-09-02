@@ -42,9 +42,10 @@ ESPN_PRO_TEAM_ID: dict[int, str] = {
 }
 ESPN_TEAM_TO_PRO_ID: dict[str, int] = {v: k for k, v in ESPN_PRO_TEAM_ID.items()}
 
+_HISTORICAL_NAMES = {"St. Louis Rams", "San Diego Chargers", "Oakland Raiders", "Washington Redskins",
+                     "Washington Football Team", "Washington"}
 #: Full team name -> nflverse code for the 32 current franchises.
-TEAM_NAME_TO_ABBREV: dict[str, str] = {k: v for k, v in TEAM_FULL_NAMES.items() if k.split()[-1] not in {"Redskins", "Team", "Rams", "Chargers", "Raiders"} or v in {"LA", "LAC", "LV"} and k.startswith(("Los Angeles", "Las Vegas"))}
-TEAM_NAME_TO_ABBREV = {k: v for k, v in TEAM_NAME_TO_ABBREV.items() if k not in {"Washington", "St. Louis Rams", "San Diego Chargers", "Oakland Raiders"}}
+TEAM_NAME_TO_ABBREV: dict[str, str] = {k: v for k, v in TEAM_FULL_NAMES.items() if k not in _HISTORICAL_NAMES}
 ABBREV_TO_TEAM_NAME: dict[str, str] = {v: k for k, v in TEAM_NAME_TO_ABBREV.items()}
 
 #: FantasyPros ids of the 32 team defenses (from the FP DST ranking pages).
@@ -53,6 +54,30 @@ FANTASYPROS_DST_ID: dict[str, int] = {
     "DAL": 8080, "DEN": 8090, "DET": 8100, "GB": 8110, "HOU": 8120, "IND": 8130, "JAX": 8140, "KC": 8150,
     "MIA": 8160, "MIN": 8170, "NE": 8180, "NO": 8190, "NYG": 8200, "NYJ": 8210, "LV": 8220, "PHI": 8230,
     "PIT": 8240, "LAC": 8250, "SEA": 8260, "SF": 8270, "LA": 8280, "TB": 8290, "TEN": 8300, "WAS": 8310,
+}
+
+#: Nicknames / vendor spellings that normalize_name cannot reconcile (normalized form -> normalized form).
+NAME_ALIASES: dict[str, str] = {
+    "hollywood brown": "marquise brown",
+    "mitch trubisky": "mitchell trubisky",
+    "josh palmer": "joshua palmer",
+    "jeff wilson": "jeffery wilson",
+    "gabe davis": "gabriel davis",
+    "ken walker": "kenneth walker",
+    "tank dell": "nathaniel dell",
+    "scotty miller": "scott miller",
+    "chig okonkwo": "chigoziem okonkwo",
+    "dj chark": "d j chark",
+    "cam akers": "cameron akers",
+    "bam knight": "zonovan knight",
+    "will fuller": "william fuller",
+    "robbie chosen": "robbie anderson",
+    "robby anderson": "robbie anderson",
+    "chosen anderson": "robbie anderson",
+    "tim boyle": "timothy boyle",
+    "dee eskridge": "dwayne eskridge",
+    "pat freiermuth": "patrick freiermuth",
+    "nate dell": "nathaniel dell",
 }
 
 ID_SOURCES = ("sleeper", "espn", "yahoo", "fantasypros", "pfr", "mfl", "sportradar", "rotowire", "ktc", "gsis")
@@ -471,6 +496,8 @@ class PlayerIdMap:
         if not mn:
             return None
         cands = self._name_index.get(mn, [])
+        if not cands and mn in NAME_ALIASES:
+            cands = self._name_index.get(NAME_ALIASES[mn], [])
         best = self._pick(cands, pos, tm, season)
         if best is not None:
             return self.table.at[best, "gsis_id"]

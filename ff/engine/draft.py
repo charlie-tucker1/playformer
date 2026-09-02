@@ -236,6 +236,15 @@ class DraftBoard:
         proj = proj.drop_duplicates("player_id")
         proj = proj[proj["position"].isin(POSITIONS)]
         tbl = add_value_columns(proj, cfg, settings)
+        # market columns are attached from the feeds below; a projection table that already carries them
+        # (e.g. the blended season projection) must not collide with the merge
+        for c in ("adp", "adp_sd", "ecr", "espn_proj"):
+            if c in tbl.columns:
+                src = {"adp": adp, "adp_sd": adp, "ecr": ecr, "espn_proj": espn}[c]
+                if src is not None and len(src):
+                    tbl = tbl.drop(columns=c)
+                elif c == "adp_sd" and adp is not None and len(adp):
+                    tbl = tbl.drop(columns=c)
         if adp is not None and len(adp):
             a = adp.drop_duplicates("player_id")[["player_id", "adp"] + (["adp_sd"] if "adp_sd" in adp.columns else [])]
             tbl = tbl.merge(a, on="player_id", how="left")

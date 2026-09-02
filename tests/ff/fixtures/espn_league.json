@@ -1,0 +1,2393 @@
+{
+"league": {
+"id": 424242,
+"seasonId": 2026,
+"scoringPeriodId": 2,
+"segmentId": 0,
+"status": {
+"currentMatchupPeriod": 2,
+"latestScoringPeriod": 2,
+"finalScoringPeriod": 17,
+"firstScoringPeriod": 1,
+"isActive": true,
+"teamsJoined": 4
+},
+"settings": {
+"name": "ESPN Fixture League",
+"size": 4,
+"scoringSettings": {
+"scoringItems": [
+{
+"statId": 3,
+"points": 0.04
+},
+{
+"statId": 4,
+"points": 4
+},
+{
+"statId": 20,
+"points": -2
+},
+{
+"statId": 24,
+"points": 0.1
+},
+{
+"statId": 25,
+"points": 6
+},
+{
+"statId": 42,
+"points": 0.1
+},
+{
+"statId": 43,
+"points": 6
+},
+{
+"statId": 53,
+"points": 1
+},
+{
+"statId": 72,
+"points": -2
+},
+{
+"statId": 80,
+"points": 3
+},
+{
+"statId": 77,
+"points": 4
+},
+{
+"statId": 74,
+"points": 5
+},
+{
+"statId": 86,
+"points": 1
+},
+{
+"statId": 99,
+"points": 1
+},
+{
+"statId": 95,
+"points": 2
+},
+{
+"statId": 89,
+"points": 5
+}
+]
+},
+"rosterSettings": {
+"lineupSlotCounts": {
+"0": 1,
+"2": 2,
+"4": 2,
+"6": 1,
+"23": 1,
+"16": 1,
+"17": 1,
+"20": 2,
+"21": 1
+}
+},
+"scheduleSettings": {
+"playoffTeamCount": 2,
+"matchupPeriodCount": 3,
+"matchupPeriods": {
+"1": [
+1
+],
+"2": [
+2
+],
+"3": [
+3
+],
+"4": [
+4
+]
+}
+},
+"acquisitionSettings": {
+"acquisitionBudget": 100,
+"acquisitionType": "WAIVERS_TRADITIONAL"
+},
+"draftSettings": {
+"type": "SNAKE",
+"pickOrder": [
+2,
+1,
+3,
+4
+],
+"auctionBudget": 0,
+"keeperCount": 0
+}
+},
+"teams": [
+{
+"id": 1,
+"abbrev": "GRID",
+"name": "Gridiron Gang",
+"owners": [
+"{A1B2C3D4-0000-0000-0000-000000000001}"
+],
+"waiverRank": 1,
+"record": {
+"overall": {
+"wins": 1,
+"losses": 0,
+"ties": 0,
+"pointsFor": 131.2,
+"pointsAgainst": 101.5
+}
+},
+"transactionCounter": {
+"acquisitionBudgetSpent": 12,
+"acquisitions": 1
+},
+"playoffSeed": 1,
+"roster": {
+"entries": [
+{
+"playerId": 3918298,
+"lineupSlotId": 0,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 3918298,
+"player": {
+"id": 3918298,
+"fullName": "Josh Allen",
+"firstName": "Josh",
+"lastName": "Allen",
+"defaultPositionId": 1,
+"proTeamId": 2,
+"eligibleSlots": [
+1,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4429795,
+"lineupSlotId": 2,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4429795,
+"player": {
+"id": 4429795,
+"fullName": "Jahmyr Gibbs",
+"firstName": "Jahmyr",
+"lastName": "Gibbs",
+"defaultPositionId": 2,
+"proTeamId": 8,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4430807,
+"lineupSlotId": 2,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4430807,
+"player": {
+"id": 4430807,
+"fullName": "Bijan Robinson",
+"firstName": "Bijan",
+"lastName": "Robinson",
+"defaultPositionId": 2,
+"proTeamId": 1,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4362628,
+"lineupSlotId": 4,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4362628,
+"player": {
+"id": 4362628,
+"fullName": "Ja'Marr Chase",
+"firstName": "Ja'Marr",
+"lastName": "Chase",
+"defaultPositionId": 3,
+"proTeamId": 4,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4241389,
+"lineupSlotId": 4,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4241389,
+"player": {
+"id": 4241389,
+"fullName": "CeeDee Lamb",
+"firstName": "CeeDee",
+"lastName": "Lamb",
+"defaultPositionId": 3,
+"proTeamId": 6,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4361307,
+"lineupSlotId": 6,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4361307,
+"player": {
+"id": 4361307,
+"fullName": "Trey McBride",
+"firstName": "Trey",
+"lastName": "McBride",
+"defaultPositionId": 4,
+"proTeamId": 22,
+"eligibleSlots": [
+4,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4426515,
+"lineupSlotId": 23,
+"acquisitionType": "TRADE",
+"playerPoolEntry": {
+"id": 4426515,
+"player": {
+"id": 4426515,
+"fullName": "Puka Nacua",
+"firstName": "Puka",
+"lastName": "Nacua",
+"defaultPositionId": 3,
+"proTeamId": 14,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4360234,
+"lineupSlotId": 17,
+"acquisitionType": "ADD",
+"playerPoolEntry": {
+"id": 4360234,
+"player": {
+"id": 4360234,
+"fullName": "Brandon Aubrey",
+"firstName": "Brandon",
+"lastName": "Aubrey",
+"defaultPositionId": 5,
+"proTeamId": 6,
+"eligibleSlots": [
+5,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": -16012,
+"lineupSlotId": 16,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": -16012,
+"player": {
+"id": -16012,
+"fullName": "Chiefs D/ST",
+"firstName": "Chiefs",
+"lastName": "D/ST",
+"defaultPositionId": 16,
+"proTeamId": 12,
+"eligibleSlots": [
+16,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4362238,
+"lineupSlotId": 20,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4362238,
+"player": {
+"id": 4362238,
+"fullName": "Chase Brown",
+"firstName": "Chase",
+"lastName": "Brown",
+"defaultPositionId": 2,
+"proTeamId": 4,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4428331,
+"lineupSlotId": 21,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4428331,
+"player": {
+"id": 4428331,
+"fullName": "Rashee Rice",
+"firstName": "Rashee",
+"lastName": "Rice",
+"defaultPositionId": 3,
+"proTeamId": 12,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+}
+]
+}
+},
+{
+"id": 2,
+"abbrev": "WWW",
+"name": "Waiver Wire Wizards",
+"owners": [
+"{A1B2C3D4-0000-0000-0000-000000000002}"
+],
+"waiverRank": 2,
+"record": {
+"overall": {
+"wins": 0,
+"losses": 1,
+"ties": 0,
+"pointsFor": 101.5,
+"pointsAgainst": 131.2
+}
+},
+"transactionCounter": {
+"acquisitionBudgetSpent": 0,
+"acquisitions": 0
+},
+"playoffSeed": 2,
+"roster": {
+"entries": [
+{
+"playerId": 3916387,
+"lineupSlotId": 0,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 3916387,
+"player": {
+"id": 3916387,
+"fullName": "Lamar Jackson",
+"firstName": "Lamar",
+"lastName": "Jackson",
+"defaultPositionId": 1,
+"proTeamId": 33,
+"eligibleSlots": [
+1,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 3117251,
+"lineupSlotId": 2,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 3117251,
+"player": {
+"id": 3117251,
+"fullName": "Christian McCaffrey",
+"firstName": "Christian",
+"lastName": "McCaffrey",
+"defaultPositionId": 2,
+"proTeamId": 25,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 3929630,
+"lineupSlotId": 2,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 3929630,
+"player": {
+"id": 3929630,
+"fullName": "Saquon Barkley",
+"firstName": "Saquon",
+"lastName": "Barkley",
+"defaultPositionId": 2,
+"proTeamId": 21,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4262921,
+"lineupSlotId": 4,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4262921,
+"player": {
+"id": 4262921,
+"fullName": "Justin Jefferson",
+"firstName": "Justin",
+"lastName": "Jefferson",
+"defaultPositionId": 3,
+"proTeamId": 16,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4374302,
+"lineupSlotId": 4,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4374302,
+"player": {
+"id": 4374302,
+"fullName": "Amon-Ra St. Brown",
+"firstName": "Amon-Ra",
+"lastName": "St. Brown",
+"defaultPositionId": 3,
+"proTeamId": 8,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4432665,
+"lineupSlotId": 6,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4432665,
+"player": {
+"id": 4432665,
+"fullName": "Brock Bowers",
+"firstName": "Brock",
+"lastName": "Bowers",
+"defaultPositionId": 4,
+"proTeamId": 13,
+"eligibleSlots": [
+4,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4258173,
+"lineupSlotId": 23,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4258173,
+"player": {
+"id": 4258173,
+"fullName": "Nico Collins",
+"firstName": "Nico",
+"lastName": "Collins",
+"defaultPositionId": 3,
+"proTeamId": 34,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4689936,
+"lineupSlotId": 17,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4689936,
+"player": {
+"id": 4689936,
+"fullName": "Jake Bates",
+"firstName": "Jake",
+"lastName": "Bates",
+"defaultPositionId": 5,
+"proTeamId": 8,
+"eligibleSlots": [
+5,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": -16002,
+"lineupSlotId": 16,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": -16002,
+"player": {
+"id": -16002,
+"fullName": "Bills D/ST",
+"firstName": "Bills",
+"lastName": "D/ST",
+"defaultPositionId": 16,
+"proTeamId": 2,
+"eligibleSlots": [
+16,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4430737,
+"lineupSlotId": 20,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4430737,
+"player": {
+"id": 4430737,
+"fullName": "Kyren Williams",
+"firstName": "Kyren",
+"lastName": "Williams",
+"defaultPositionId": 2,
+"proTeamId": 14,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4430878,
+"lineupSlotId": 20,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4430878,
+"player": {
+"id": 4430878,
+"fullName": "Jaxon Smith-Njigba",
+"firstName": "Jaxon",
+"lastName": "Smith-Njigba",
+"defaultPositionId": 3,
+"proTeamId": 26,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+}
+]
+}
+},
+{
+"id": 3,
+"abbrev": "BNCH",
+"name": "Bench Warmers",
+"owners": [
+"{A1B2C3D4-0000-0000-0000-000000000003}",
+"{A1B2C3D4-0000-0000-0000-000000000033}"
+],
+"waiverRank": 3,
+"record": {
+"overall": {
+"wins": 1,
+"losses": 0,
+"ties": 0,
+"pointsFor": 120.0,
+"pointsAgainst": 98.4
+}
+},
+"transactionCounter": {
+"acquisitionBudgetSpent": 0,
+"acquisitions": 0
+},
+"playoffSeed": 3,
+"roster": {
+"entries": [
+{
+"playerId": 4040715,
+"lineupSlotId": 0,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4040715,
+"player": {
+"id": 4040715,
+"fullName": "Jalen Hurts",
+"firstName": "Jalen",
+"lastName": "Hurts",
+"defaultPositionId": 1,
+"proTeamId": 21,
+"eligibleSlots": [
+1,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 3043078,
+"lineupSlotId": 2,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 3043078,
+"player": {
+"id": 3043078,
+"fullName": "Derrick Henry",
+"firstName": "Derrick",
+"lastName": "Henry",
+"defaultPositionId": 2,
+"proTeamId": 33,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4429160,
+"lineupSlotId": 2,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4429160,
+"player": {
+"id": 4429160,
+"fullName": "De'Von Achane",
+"firstName": "De'Von",
+"lastName": "Achane",
+"defaultPositionId": 2,
+"proTeamId": 15,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4595348,
+"lineupSlotId": 4,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4595348,
+"player": {
+"id": 4595348,
+"fullName": "Malik Nabers",
+"firstName": "Malik",
+"lastName": "Nabers",
+"defaultPositionId": 3,
+"proTeamId": 19,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4426502,
+"lineupSlotId": 4,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4426502,
+"player": {
+"id": 4426502,
+"fullName": "Drake London",
+"firstName": "Drake",
+"lastName": "London",
+"defaultPositionId": 3,
+"proTeamId": 1,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 3040151,
+"lineupSlotId": 6,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 3040151,
+"player": {
+"id": 3040151,
+"fullName": "George Kittle",
+"firstName": "George",
+"lastName": "Kittle",
+"defaultPositionId": 4,
+"proTeamId": 25,
+"eligibleSlots": [
+4,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4239993,
+"lineupSlotId": 23,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4239993,
+"player": {
+"id": 4239993,
+"fullName": "Tee Higgins",
+"firstName": "Tee",
+"lastName": "Higgins",
+"defaultPositionId": 3,
+"proTeamId": 4,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 3055899,
+"lineupSlotId": 17,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 3055899,
+"player": {
+"id": 3055899,
+"fullName": "Harrison Butker",
+"firstName": "Harrison",
+"lastName": "Butker",
+"defaultPositionId": 5,
+"proTeamId": 12,
+"eligibleSlots": [
+5,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": -16033,
+"lineupSlotId": 16,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": -16033,
+"player": {
+"id": -16033,
+"fullName": "Ravens D/ST",
+"firstName": "Ravens",
+"lastName": "D/ST",
+"defaultPositionId": 16,
+"proTeamId": 33,
+"eligibleSlots": [
+16,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 15847,
+"lineupSlotId": 20,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 15847,
+"player": {
+"id": 15847,
+"fullName": "Travis Kelce",
+"firstName": "Travis",
+"lastName": "Kelce",
+"defaultPositionId": 4,
+"proTeamId": 12,
+"eligibleSlots": [
+4,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4431459,
+"lineupSlotId": 20,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4431459,
+"player": {
+"id": 4431459,
+"fullName": "Tyler Warren",
+"firstName": "Tyler",
+"lastName": "Warren",
+"defaultPositionId": 4,
+"proTeamId": 11,
+"eligibleSlots": [
+4,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+}
+]
+}
+},
+{
+"id": 4,
+"abbrev": "FOUR",
+"name": "Team Four",
+"owners": [],
+"waiverRank": 4,
+"record": {
+"overall": {
+"wins": 0,
+"losses": 1,
+"ties": 0,
+"pointsFor": 98.4,
+"pointsAgainst": 120.0
+}
+},
+"transactionCounter": {
+"acquisitionBudgetSpent": 0,
+"acquisitions": 0
+},
+"playoffSeed": 4,
+"roster": {
+"entries": [
+{
+"playerId": 3915511,
+"lineupSlotId": 0,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 3915511,
+"player": {
+"id": 3915511,
+"fullName": "Joe Burrow",
+"firstName": "Joe",
+"lastName": "Burrow",
+"defaultPositionId": 1,
+"proTeamId": 4,
+"eligibleSlots": [
+1,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4890973,
+"lineupSlotId": 2,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4890973,
+"player": {
+"id": 4890973,
+"fullName": "Ashton Jeanty",
+"firstName": "Ashton",
+"lastName": "Jeanty",
+"defaultPositionId": 2,
+"proTeamId": 13,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4596448,
+"lineupSlotId": 2,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4596448,
+"player": {
+"id": 4596448,
+"fullName": "Bucky Irving",
+"firstName": "Bucky",
+"lastName": "Irving",
+"defaultPositionId": 2,
+"proTeamId": 27,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 2976212,
+"lineupSlotId": 4,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 2976212,
+"player": {
+"id": 2976212,
+"fullName": "Tyreek Hill",
+"firstName": "Tyreek",
+"lastName": "Hill",
+"defaultPositionId": 3,
+"proTeamId": 15,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4569618,
+"lineupSlotId": 4,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4569618,
+"player": {
+"id": 4569618,
+"fullName": "Ladd McConkey",
+"firstName": "Ladd",
+"lastName": "McConkey",
+"defaultPositionId": 3,
+"proTeamId": 24,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4430027,
+"lineupSlotId": 6,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4430027,
+"player": {
+"id": 4430027,
+"fullName": "Sam LaPorta",
+"firstName": "Sam",
+"lastName": "LaPorta",
+"defaultPositionId": 4,
+"proTeamId": 8,
+"eligibleSlots": [
+4,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4429615,
+"lineupSlotId": 23,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4429615,
+"player": {
+"id": 4429615,
+"fullName": "Zay Flowers",
+"firstName": "Zay",
+"lastName": "Flowers",
+"defaultPositionId": 3,
+"proTeamId": 33,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4362081,
+"lineupSlotId": 17,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4362081,
+"player": {
+"id": 4362081,
+"fullName": "Cameron Dicker",
+"firstName": "Cameron",
+"lastName": "Dicker",
+"defaultPositionId": 5,
+"proTeamId": 24,
+"eligibleSlots": [
+5,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": -16008,
+"lineupSlotId": 16,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": -16008,
+"player": {
+"id": -16008,
+"fullName": "Lions D/ST",
+"firstName": "Lions",
+"lastName": "D/ST",
+"defaultPositionId": 16,
+"proTeamId": 8,
+"eligibleSlots": [
+16,
+20,
+21
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4432675,
+"lineupSlotId": 20,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4432675,
+"player": {
+"id": 4432675,
+"fullName": "Woody Marks",
+"firstName": "Woody",
+"lastName": "Marks",
+"defaultPositionId": 2,
+"proTeamId": 34,
+"eligibleSlots": [
+2,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+},
+{
+"playerId": 4047650,
+"lineupSlotId": 20,
+"acquisitionType": "DRAFT",
+"playerPoolEntry": {
+"id": 4047650,
+"player": {
+"id": 4047650,
+"fullName": "DK Metcalf",
+"firstName": "DK",
+"lastName": "Metcalf",
+"defaultPositionId": 3,
+"proTeamId": 23,
+"eligibleSlots": [
+3,
+20,
+21,
+23
+],
+"injuryStatus": "ACTIVE",
+"injured": false,
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 90.0,
+"averageDraftPosition": 20.0
+}
+}
+}
+}
+]
+}
+}
+],
+"members": [
+{
+"id": "{A1B2C3D4-0000-0000-0000-000000000001}",
+"displayName": "alice",
+"firstName": "Alice",
+"lastName": "A"
+},
+{
+"id": "{A1B2C3D4-0000-0000-0000-000000000002}",
+"displayName": "bob",
+"firstName": "Bob",
+"lastName": "B"
+},
+{
+"id": "{A1B2C3D4-0000-0000-0000-000000000003}",
+"displayName": "carol",
+"firstName": "Carol",
+"lastName": "C"
+},
+{
+"id": "{A1B2C3D4-0000-0000-0000-000000000033}",
+"displayName": "carol2",
+"firstName": "Co",
+"lastName": "Owner"
+}
+],
+"schedule": [
+{
+"id": 1,
+"matchupPeriodId": 1,
+"home": {
+"teamId": 1,
+"totalPoints": 131.2
+},
+"away": {
+"teamId": 2,
+"totalPoints": 101.5
+},
+"winner": "HOME",
+"playoffTierType": "NONE"
+},
+{
+"id": 2,
+"matchupPeriodId": 1,
+"home": {
+"teamId": 3,
+"totalPoints": 120.0
+},
+"away": {
+"teamId": 4,
+"totalPoints": 98.4
+},
+"winner": "HOME",
+"playoffTierType": "NONE"
+},
+{
+"id": 3,
+"matchupPeriodId": 2,
+"home": {
+"teamId": 1,
+"totalPoints": 0.0
+},
+"away": {
+"teamId": 3,
+"totalPoints": 0.0
+},
+"winner": "UNDECIDED",
+"playoffTierType": "NONE"
+},
+{
+"id": 4,
+"matchupPeriodId": 2,
+"home": {
+"teamId": 2,
+"totalPoints": 0.0
+},
+"away": {
+"teamId": 4,
+"totalPoints": 0.0
+},
+"winner": "UNDECIDED",
+"playoffTierType": "NONE"
+},
+{
+"id": 5,
+"matchupPeriodId": 3,
+"home": {
+"teamId": 1,
+"totalPoints": 0.0
+},
+"away": {
+"teamId": 4,
+"totalPoints": 0.0
+},
+"winner": "UNDECIDED",
+"playoffTierType": "NONE"
+},
+{
+"id": 6,
+"matchupPeriodId": 3,
+"home": {
+"teamId": 2,
+"totalPoints": 0.0
+},
+"away": {
+"teamId": 3,
+"totalPoints": 0.0
+},
+"winner": "UNDECIDED",
+"playoffTierType": "NONE"
+},
+{
+"id": 7,
+"matchupPeriodId": 4,
+"home": {
+"teamId": 1,
+"totalPoints": 0.0
+},
+"away": {
+"teamId": 2,
+"totalPoints": 0.0
+},
+"winner": "UNDECIDED",
+"playoffTierType": "WINNERS_BRACKET"
+},
+{
+"id": 8,
+"matchupPeriodId": 4,
+"home": {
+"teamId": 3,
+"totalPoints": 0.0
+},
+"away": {
+"teamId": 4,
+"totalPoints": 0.0
+},
+"winner": "UNDECIDED",
+"playoffTierType": "LOSERS_CONSOLATION_LADDER"
+},
+{
+"id": 9,
+"matchupPeriodId": 4,
+"home": {
+"teamId": 4,
+"totalPoints": 0.0
+},
+"winner": "UNDECIDED",
+"playoffTierType": "NONE"
+}
+],
+"draftDetail": {
+"drafted": true,
+"inProgress": false,
+"picks": [
+{
+"overallPickNumber": 1,
+"roundId": 1,
+"roundPickNumber": 1,
+"teamId": 2,
+"playerId": 3916387,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 2,
+"roundId": 1,
+"roundPickNumber": 2,
+"teamId": 1,
+"playerId": 3918298,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 3,
+"roundId": 1,
+"roundPickNumber": 3,
+"teamId": 3,
+"playerId": 4040715,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 4,
+"roundId": 1,
+"roundPickNumber": 4,
+"teamId": 4,
+"playerId": 3915511,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 5,
+"roundId": 2,
+"roundPickNumber": 1,
+"teamId": 4,
+"playerId": 4890973,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 6,
+"roundId": 2,
+"roundPickNumber": 2,
+"teamId": 3,
+"playerId": 3043078,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 7,
+"roundId": 2,
+"roundPickNumber": 3,
+"teamId": 1,
+"playerId": 4429795,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 8,
+"roundId": 2,
+"roundPickNumber": 4,
+"teamId": 2,
+"playerId": 3117251,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 9,
+"roundId": 3,
+"roundPickNumber": 1,
+"teamId": 2,
+"playerId": 3929630,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 10,
+"roundId": 3,
+"roundPickNumber": 2,
+"teamId": 1,
+"playerId": 4430807,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 11,
+"roundId": 3,
+"roundPickNumber": 3,
+"teamId": 3,
+"playerId": 4429160,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 12,
+"roundId": 3,
+"roundPickNumber": 4,
+"teamId": 4,
+"playerId": 4596448,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 13,
+"roundId": 4,
+"roundPickNumber": 1,
+"teamId": 4,
+"playerId": 2976212,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 14,
+"roundId": 4,
+"roundPickNumber": 2,
+"teamId": 3,
+"playerId": 4595348,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 15,
+"roundId": 4,
+"roundPickNumber": 3,
+"teamId": 1,
+"playerId": 4362628,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 16,
+"roundId": 4,
+"roundPickNumber": 4,
+"teamId": 2,
+"playerId": 4262921,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 17,
+"roundId": 5,
+"roundPickNumber": 1,
+"teamId": 2,
+"playerId": 4374302,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 18,
+"roundId": 5,
+"roundPickNumber": 2,
+"teamId": 1,
+"playerId": 4241389,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 19,
+"roundId": 5,
+"roundPickNumber": 3,
+"teamId": 3,
+"playerId": 4426502,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 20,
+"roundId": 5,
+"roundPickNumber": 4,
+"teamId": 4,
+"playerId": 4569618,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 21,
+"roundId": 6,
+"roundPickNumber": 1,
+"teamId": 4,
+"playerId": 4430027,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 22,
+"roundId": 6,
+"roundPickNumber": 2,
+"teamId": 3,
+"playerId": 3040151,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 23,
+"roundId": 6,
+"roundPickNumber": 3,
+"teamId": 1,
+"playerId": 4361307,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 24,
+"roundId": 6,
+"roundPickNumber": 4,
+"teamId": 2,
+"playerId": 4432665,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 25,
+"roundId": 7,
+"roundPickNumber": 1,
+"teamId": 2,
+"playerId": 4258173,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 26,
+"roundId": 7,
+"roundPickNumber": 2,
+"teamId": 1,
+"playerId": -16012,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 27,
+"roundId": 7,
+"roundPickNumber": 3,
+"teamId": 3,
+"playerId": 4239993,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 28,
+"roundId": 7,
+"roundPickNumber": 4,
+"teamId": 4,
+"playerId": 4429615,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 29,
+"roundId": 8,
+"roundPickNumber": 1,
+"teamId": 4,
+"playerId": 4362081,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 30,
+"roundId": 8,
+"roundPickNumber": 2,
+"teamId": 3,
+"playerId": 3055899,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 31,
+"roundId": 8,
+"roundPickNumber": 3,
+"teamId": 1,
+"playerId": 4362238,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 32,
+"roundId": 8,
+"roundPickNumber": 4,
+"teamId": 2,
+"playerId": 4689936,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 33,
+"roundId": 9,
+"roundPickNumber": 1,
+"teamId": 2,
+"playerId": -16002,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 34,
+"roundId": 9,
+"roundPickNumber": 2,
+"teamId": 1,
+"playerId": 4428331,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 35,
+"roundId": 9,
+"roundPickNumber": 3,
+"teamId": 3,
+"playerId": -16033,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 36,
+"roundId": 9,
+"roundPickNumber": 4,
+"teamId": 4,
+"playerId": -16008,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 37,
+"roundId": 10,
+"roundPickNumber": 1,
+"teamId": 4,
+"playerId": 4432675,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 38,
+"roundId": 10,
+"roundPickNumber": 2,
+"teamId": 3,
+"playerId": 15847,
+"bidAmount": 0,
+"keeper": false
+},
+{
+"overallPickNumber": 39,
+"roundId": 10,
+"roundPickNumber": 4,
+"teamId": 2,
+"playerId": 4430737,
+"bidAmount": 0,
+"keeper": false
+}
+]
+}
+},
+"transactions": {
+"transactions": [
+{
+"id": "tx1",
+"type": "WAIVER",
+"status": "EXECUTED",
+"teamId": 1,
+"scoringPeriodId": 1,
+"bidAmount": 12,
+"items": [
+{
+"playerId": 4360234,
+"toTeamId": 1,
+"fromTeamId": 0,
+"type": "ADD"
+},
+{
+"playerId": 4241985,
+"toTeamId": 0,
+"fromTeamId": 1,
+"type": "DROP"
+}
+]
+},
+{
+"id": "tx2",
+"type": "TRADE",
+"status": "EXECUTED",
+"teamId": 1,
+"scoringPeriodId": 1,
+"items": [
+{
+"playerId": 4426515,
+"toTeamId": 1,
+"fromTeamId": 2,
+"type": "ADD"
+},
+{
+"playerId": 4430737,
+"toTeamId": 2,
+"fromTeamId": 1,
+"type": "ADD"
+}
+]
+},
+{
+"id": "tx3",
+"type": "WAIVER",
+"status": "FAILED_INVALIDPLAYERSOURCE",
+"teamId": 2,
+"scoringPeriodId": 1,
+"bidAmount": 3,
+"items": [
+{
+"playerId": 4361307,
+"toTeamId": 2,
+"fromTeamId": 0,
+"type": "ADD"
+}
+]
+},
+{
+"id": "tx4",
+"type": "ROSTER",
+"status": "EXECUTED",
+"teamId": 3,
+"scoringPeriodId": 2,
+"items": [
+{
+"playerId": 15847,
+"type": "LINEUP",
+"fromLineupSlotId": 20,
+"toLineupSlotId": 6
+}
+]
+},
+{
+"id": "tx5",
+"type": "FREEAGENT",
+"status": "EXECUTED",
+"teamId": 4,
+"scoringPeriodId": 2,
+"items": [
+{
+"playerId": 4568490,
+"toTeamId": 4,
+"fromTeamId": 0,
+"type": "ADD"
+},
+{
+"playerId": 4038941,
+"toTeamId": 0,
+"fromTeamId": 4,
+"type": "DROP"
+}
+]
+}
+]
+},
+"kona": {
+"players": [
+{
+"id": 4360569,
+"onTeamId": 0,
+"status": "FREEAGENT",
+"waiverProcessDate": null,
+"player": {
+"id": 4360569,
+"fullName": "Jordan Mason",
+"defaultPositionId": 2,
+"proTeamId": 16,
+"injuryStatus": "ACTIVE",
+"eligibleSlots": [
+2,
+20
+],
+"ownership": {
+"percentOwned": 55.0,
+"percentStarted": 27.5,
+"averageDraftPosition": 100.0
+}
+}
+},
+{
+"id": 4431299,
+"onTeamId": 0,
+"status": "WAIVERS",
+"waiverProcessDate": 1788418800000,
+"player": {
+"id": 4431299,
+"fullName": "Rome Odunze",
+"defaultPositionId": 3,
+"proTeamId": 3,
+"injuryStatus": "ACTIVE",
+"eligibleSlots": [
+3,
+20
+],
+"ownership": {
+"percentOwned": 48.2,
+"percentStarted": 24.1,
+"averageDraftPosition": 100.0
+}
+}
+},
+{
+"id": 4242355,
+"onTeamId": 0,
+"status": "FREEAGENT",
+"waiverProcessDate": null,
+"player": {
+"id": 4242355,
+"fullName": "Jake Ferguson",
+"defaultPositionId": 4,
+"proTeamId": 6,
+"injuryStatus": "ACTIVE",
+"eligibleSlots": [
+4,
+20
+],
+"ownership": {
+"percentOwned": 30.1,
+"percentStarted": 15.05,
+"averageDraftPosition": 100.0
+}
+}
+},
+{
+"id": 2971573,
+"onTeamId": 0,
+"status": "FREEAGENT",
+"waiverProcessDate": null,
+"player": {
+"id": 2971573,
+"fullName": "Chris Boswell",
+"defaultPositionId": 5,
+"proTeamId": 23,
+"injuryStatus": "ACTIVE",
+"eligibleSlots": [
+5,
+20
+],
+"ownership": {
+"percentOwned": 35.0,
+"percentStarted": 17.5,
+"averageDraftPosition": 100.0
+}
+}
+},
+{
+"id": -16007,
+"onTeamId": 0,
+"status": "FREEAGENT",
+"waiverProcessDate": null,
+"player": {
+"id": -16007,
+"fullName": "Broncos D/ST",
+"defaultPositionId": 16,
+"proTeamId": 7,
+"injuryStatus": "ACTIVE",
+"eligibleSlots": [
+16,
+20
+],
+"ownership": {
+"percentOwned": 60.5,
+"percentStarted": 30.25,
+"averageDraftPosition": 100.0
+}
+}
+},
+{
+"id": -16021,
+"onTeamId": 0,
+"status": "WAIVERS",
+"waiverProcessDate": 1788418800000,
+"player": {
+"id": -16021,
+"fullName": "Eagles D/ST",
+"defaultPositionId": 16,
+"proTeamId": 21,
+"injuryStatus": "ACTIVE",
+"eligibleSlots": [
+16,
+20
+],
+"ownership": {
+"percentOwned": 44.0,
+"percentStarted": 22.0,
+"averageDraftPosition": 100.0
+}
+}
+},
+{
+"id": 4362238,
+"onTeamId": 0,
+"status": "FREEAGENT",
+"waiverProcessDate": null,
+"player": {
+"id": 4362238,
+"fullName": "Chase Brown",
+"defaultPositionId": 2,
+"proTeamId": 4,
+"injuryStatus": "ACTIVE",
+"eligibleSlots": [
+2,
+20
+],
+"ownership": {
+"percentOwned": 99.0,
+"percentStarted": 49.5,
+"averageDraftPosition": 100.0
+}
+}
+}
+]
+},
+"settings_only": {
+"settings": {
+"name": "ESPN Fixture League",
+"size": 4,
+"scoringSettings": {
+"scoringItems": [
+{
+"statId": 3,
+"points": 0.04
+},
+{
+"statId": 4,
+"points": 4
+},
+{
+"statId": 20,
+"points": -2
+},
+{
+"statId": 24,
+"points": 0.1
+},
+{
+"statId": 25,
+"points": 6
+},
+{
+"statId": 42,
+"points": 0.1
+},
+{
+"statId": 43,
+"points": 6
+},
+{
+"statId": 53,
+"points": 1
+},
+{
+"statId": 72,
+"points": -2
+},
+{
+"statId": 80,
+"points": 3
+},
+{
+"statId": 77,
+"points": 4
+},
+{
+"statId": 74,
+"points": 5
+},
+{
+"statId": 86,
+"points": 1
+},
+{
+"statId": 99,
+"points": 1
+},
+{
+"statId": 95,
+"points": 2
+},
+{
+"statId": 89,
+"points": 5
+}
+]
+},
+"rosterSettings": {
+"lineupSlotCounts": {
+"0": 1,
+"2": 2,
+"4": 2,
+"6": 1,
+"23": 1,
+"16": 1,
+"17": 1,
+"20": 2,
+"21": 1
+}
+},
+"scheduleSettings": {
+"playoffTeamCount": 2,
+"matchupPeriodCount": 3,
+"matchupPeriods": {
+"1": [
+1
+],
+"2": [
+2
+],
+"3": [
+3
+],
+"4": [
+4
+]
+}
+},
+"acquisitionSettings": {
+"acquisitionBudget": 100,
+"acquisitionType": "WAIVERS_TRADITIONAL"
+},
+"draftSettings": {
+"type": "SNAKE",
+"pickOrder": [
+2,
+1,
+3,
+4
+],
+"auctionBudget": 0,
+"keeperCount": 0
+}
+},
+"id": 424242,
+"seasonId": 2026
+}
+}

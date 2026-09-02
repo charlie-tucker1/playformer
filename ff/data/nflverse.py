@@ -24,7 +24,7 @@ from typing import Iterable, Sequence
 import pandas as pd
 import pyarrow.parquet as pq
 
-from ff.data.cache import FFOPP_BASE, NFLVERSE_BASE, MissingResource, cached_parquet, download, raw_path
+from ff.data.cache import NFLVERSE_BASE, MissingResource, download, raw_path
 from ff.paths import RAW_DIR
 from ff.schemas import POSITIONS, POSITION_ALIASES, dst_player_id
 from ff.utils import get_logger
@@ -43,7 +43,7 @@ __all__ = [
 ]
 
 MUTABLE_MAX_AGE_HOURS = 12.0
-SCHEDULES_URL = "https://github.com/nflverse/nfldata/raw/master/data/games.csv"
+SCHEDULES_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 
 # ---------------------------------------------------------------------------
 # Teams
@@ -188,8 +188,9 @@ def normalize_team_series(s: pd.Series) -> pd.Series:
     """Vectorised :func:`normalize_team` (object dtype, ``None`` for unknown)."""
     uniques = pd.unique(s.dropna().astype(str))
     mapping = {u: normalize_team(u) for u in uniques}
-    out = s.astype(object).map(lambda v: mapping.get(str(v)) if v is not None and not (isinstance(v, float) and pd.isna(v)) else None)
-    return out.astype(object)
+    vals = [None if (v is None or (isinstance(v, float) and pd.isna(v)) or v is pd.NA) else mapping.get(str(v))
+            for v in s.tolist()]
+    return pd.Series(vals, index=s.index, dtype=object)
 
 
 def _normalize_team_cols(df: pd.DataFrame, cols: Sequence[str]) -> pd.DataFrame:
@@ -686,8 +687,5 @@ def load_qbr_weekly() -> pd.DataFrame:
 
 
 def raw_dir() -> Path:
+    """Directory holding the cached raw feeds (``ff.paths.RAW_DIR``)."""
     return RAW_DIR
-
-
-# re-exported for convenience of downstream modules
-_ = FFOPP_BASE
