@@ -1,0 +1,37 @@
+# Copy to configs/league.yaml and edit. Every engine reads this file.
+name: "My League"
+season: 2026
+teams: 12
+scoring_preset: ppr          # ppr | half_ppr | standard  (then override any key below)
+scoring:                     # Sleeper key names; omitted keys use the preset value
+  rec: 1.0
+  bonus_rec_te: 0.0          # TE premium, e.g. 0.5
+  pass_td: 4
+  pass_int: -2
+  fum_lost: -2
+roster:
+  slots: {QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 1, SUPER_FLEX: 0, K: 1, DEF: 1, BN: 6, IR: 1}
+  flex_eligibility:
+    FLEX: [RB, WR, TE]
+    SUPER_FLEX: [QB, RB, WR, TE]
+draft:
+  type: snake                # snake | linear | auction
+  rounds: 15
+  my_pick: 6                 # your draft slot (1-indexed)
+  budget: 200                # auction only
+  keepers: []                # player_ids (nflverse gsis ids) you keep
+playoffs:
+  teams: 6
+  start_week: 15
+  end_week: 17
+  byes: 2
+regular_season_weeks: 14
+faab_budget: 100
+waiver_type: faab            # faab | rolling
+platform:
+  platform: sleeper          # sleeper | espn | yahoo | manual
+  league_id: null            # Sleeper league id or ESPN leagueId
+  sleeper_username: null     # lets `ff sync` discover your leagues
+  my_team_id: null           # Sleeper roster_id / ESPN teamId (auto-detected when username is set)
+  my_team_name: null
+  # ESPN private leagues: set env ESPN_S2 and ESPN_SWID instead of writing cookies here.
